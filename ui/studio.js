@@ -515,7 +515,7 @@ function openRate(open){
 }
 function showSpeed(on){
  spinBtn.title=on?'Stop spin':'Start spin'
- if(on){tipOnce("speed","Select the RPM value to adjust spin speed.");mobileTools(false);rateBox.hidden=false;softEntry(rateBox)}
+ if(on){if(!mobileLayout.matches)tipOnce("speed","Select the RPM value to adjust spin speed.");mobileTools(false);rateBox.hidden=false;softEntry(rateBox)}
  openRate(on)
  if(!on)rateBox.hidden=true
 }

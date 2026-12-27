@@ -222,7 +222,7 @@ const retail=(()=>{
    results.scrollTop=0
   }
   const report=element('a','Catalog audit (CSV)')
-  report.href='/catalog-audit.csv';report.download='BBX-Studio-catalog.csv'
+  report.href='/catalog-audit.csv';report.download='BBX-Station-catalog.csv'
   input.oninput=filter;dialog.append(input,results,report);filter()
  }
  function comboProducts(){
@@ -250,7 +250,7 @@ const retail=(()=>{
     dialog.append(row)
    }
    const report=element('a','Catalog audit (CSV)')
-   report.href='/catalog-audit.csv';report.download='BBX-Studio-catalog.csv'
+   report.href='/catalog-audit.csv';report.download='BBX-Station-catalog.csv'
    dialog.append(report)
   }
  }

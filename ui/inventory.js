@@ -335,7 +335,7 @@ window.inventory=(()=>{
   tab.title=summary?'My Inventory · '+summary:'My Inventory'
   tab.dataset.availability=summary
   tab.setAttribute('aria-label',tab.title)
-  mobileStock.textContent=summary
+  mobileStock.textContent=summary;mobileStock.dataset.count=missing||''
   const prior=builds.find(b=>b.uid===editing)
   const dirty=prior?prior.parts.join()!==combo.join()||JSON.stringify(prior.paint||{})!==JSON.stringify(window.paintStudio?.colors||{})||JSON.stringify(prior.stickers||{})!==JSON.stringify(window.stickers?.value||{}):combo.join()!==initial[2].join()||!!window.paintStudio?.changed||!!window.stickers?.changed
   saveBuild.classList.toggle('unsaved',!!dirty)

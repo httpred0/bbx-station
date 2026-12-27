@@ -142,6 +142,18 @@ window.workspace=(()=>{
   row(d,'Redo  '+describe(future.at(-1)),()=>jump(future,past),!future.length)
  })
  panel.append(history)
+ // On a phone Appearance is a sheet on the bottom edge, like every other window. The panel itself moves into it and back.
+ function appearance(){
+  if(!mobileLayout.matches){toggleLight(true);return}
+  const d=retail.details('Appearance',''),home=panel.parentElement
+  d.classList.add('lookSheet');d.querySelector('p').remove();d.append(panel);panel.hidden=false
+  d.onclose=()=>{panel.hidden=true;home.append(panel);d.remove()}
+  // What a button in it opens takes its place.
+  panel.addEventListener('click',e=>{if(e.target.closest('#settingsEntry,#settingsEntry+button'))d.close()},{capture:true,signal:ended(d)})
+ }
+ const ended=d=>{const c=new AbortController();d.addEventListener('close',()=>c.abort(),{once:true});return c.signal}
+ const toggleHere=adjustBtn.onclick
+ adjustBtn.onclick=()=>mobileLayout.matches?appearance():toggleHere()
  adjustBtn.title='Settings and appearance';adjustBtn.setAttribute('aria-label',adjustBtn.title)
  function mobileMenu(){
   const d=retail.details('More',text(current()));d.classList.add('workMenu')
@@ -149,7 +161,8 @@ window.workspace=(()=>{
   row(d,pressed(explodeBtn)?'Assemble Bey':'Explode parts',()=>explodeBtn.click(),explodeBtn.disabled)
   row(d,'Export',()=>document.getElementById('exportPNG').click())
   if(past.length||future.length)row(d,'Edit history',()=>history.click())
-  row(d,'Settings',()=>settings.click()).classList.add('groupStart')
+  row(d,'Appearance',appearance).classList.add('groupStart')
+  row(d,'Settings',()=>settings.click())
  }
  function mass(parts){
   let weights={}

@@ -67,7 +67,7 @@
   }
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}))
-  a.download=(full?'BBX-Studio-':'BBX-Inventory-')+new Date().toISOString().slice(0,10)+'.json'
+  a.download=(full?'BBX-Station-':'BBX-Inventory-')+new Date().toISOString().slice(0,10)+'.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  async function restore(file){
@@ -101,7 +101,7 @@
     }
    }
    const scope=full?'collection, decks, preferences and inventory':'inventory'
-   display('Replace '+(full?'Studio data':'inventory')+'?',(full?obj.collection.length+(obj.collection.length===1?' combo · ':' combos · '):'')+Object.keys(inv).length+' variants. This replaces your '+scope+' and reloads the page. Unsaved edits will be lost.',[
+   display('Replace '+(full?'everything saved':'inventory')+'?',(full?obj.collection.length+(obj.collection.length===1?' combo · ':' combos · '):'')+Object.keys(inv).length+' variants. This replaces your '+scope+' and reloads the page. Unsaved edits will be lost.',[
     choice('Cancel','Keep current data',()=>{}),choice('Replace and reload',file.name,()=>{
      const old=new Map([...next.keys()].map(k=>[k,localStorage.getItem(k)]))
      const write=([k,v])=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v)
@@ -115,7 +115,7 @@
   const input=document.createElement('input');input.type='file';input.accept='.json';input.hidden=true
   input.onchange=()=>restore(input.files[0])
   display('Data management','Only saved changes are included.',[input,
-   choice('Back up Studio','Combos, decks, paint, stickers, preferences and inventory',()=>writeBackup(true)),
+   choice('Back up everything','Combos, decks, paint, stickers, preferences and inventory',()=>writeBackup(true)),
    choice('Export inventory','Physical parts and quantities only',()=>writeBackup(false)),
    action('Restore from JSON',()=>input.click())])
  }

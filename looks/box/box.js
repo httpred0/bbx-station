@@ -748,7 +748,7 @@ ${slot}
  const paint=get('paintPanel'),light=get('lightPanel')
  function corner(){
   const desk=innerWidth>800,keep=new Set()
-  for(const sheet of [...(desk?[panel,paint,...document.querySelectorAll('dialog[open]')]:[]),light]){
+  for(const sheet of [...(desk?[panel,paint,...document.querySelectorAll('dialog[open]')]:[]),...(light.closest('dialog')?[]:[light])]){
    if(!shown(sheet)||sheet.scrollHeight>sheet.clientHeight+1)continue
    const edge=sheet.getBoundingClientRect()
    for(const [dx,dy] of [[34,34],[28,42],[42,28]]){

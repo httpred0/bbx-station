@@ -22,7 +22,7 @@ theme.onclick=()=>{
  }
 }
 const panel=document.getElementById('lightPanel'), adjustBtn=document.getElementById('adjust')
-function toggleLight(open){if(open){panel.hidden=false;softEntry(panel)}else if(!panel.hidden){const anim=panel.animate([{opacity:1},{opacity:0,transform:'translateY(6px)'}],{duration:190});anim.onfinish=()=>{if(adjustBtn.getAttribute('aria-expanded')==='false')panel.hidden=true}};adjustBtn.setAttribute('aria-expanded',String(open))}
+function toggleLight(open){if(panel.closest('dialog'))return;if(open){panel.hidden=false;softEntry(panel)}else if(!panel.hidden){const anim=panel.animate([{opacity:1},{opacity:0,transform:'translateY(6px)'}],{duration:190});anim.onfinish=()=>{if(adjustBtn.getAttribute('aria-expanded')==='false')panel.hidden=true}};adjustBtn.setAttribute('aria-expanded',String(open))}
 adjustBtn.onclick=()=>toggleLight(panel.hidden)
 document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!adjustBtn.contains(e.target))toggleLight(false)})
 const expand=document.getElementById('focusMode')
@@ -344,7 +344,7 @@ function manageCombo(b,index,open,label){
  close.textContent='\u00d7';close.onclick=()=>d.close();d.append(close)
  const h=document.createElement('h2');h.textContent=b.name;d.append(h)
  const add=(text,fn)=>{
-  const btn=document.createElement('button');btn.textContent=text
+  const btn=document.createElement('button');btn.textContent=text;btn.dataset.act=text.toLowerCase()
   btn.onclick=()=>{d.close();fn()};d.append(btn)
  }
  if(builds.length>3){

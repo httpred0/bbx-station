@@ -160,7 +160,8 @@ html[data-theme=dark] #beyCharm{color:#35b4e3}
 .beyAloft main,.beyAloft #model{z-index:60}
 /* The speed field: needles at the angle of the band, swept behind the Bey and pointed at both ends. The outer column softens the print.
    The last tone of the stroke is bare paper, for the slits a dry brush leaves in its own stroke. */
-.box .strokes{position:absolute;inset:0;width:100%;height:100%}
+/* (Not cut at its own edge: it slides a little while the Bey is dragged, and would show where it ends.) */
+.box .strokes{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Reduce the ink behind the model without fading the product lettering. */
 html[data-theme=light] .box .strokes{opacity:.75}
 html[data-theme=light] .box .band{background-color:color-mix(in srgb,var(--beyBand,var(--band)) 68%,#838994)}
@@ -414,12 +415,12 @@ aside .library h2{font:italic 900 21px/1 Archivo,sans-serif;font-stretch:62%;tex
 #typeToggle.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media(hover:hover){#typeToggle:not(.active):hover,aside footer .tools button:hover{background:var(--wash)}}
 /* One search field for the whole app: a plain well with the lens on its left, eased at all four corners. */
-.find,#inventoryPanel>input[type=search],dialog input[type=search],#buildName{border:0;border-radius:3px;background-color:var(--well);box-shadow:var(--sink)}
-#inventoryPanel>input[type=search],dialog input[type=search]{flex:none;height:41px;min-height:0;padding:0 13px 0 40px;color:var(--ink);font:500 13px/1 Archivo,sans-serif;
+.find,#inventoryPanel>input[type=search],dialog input[type=search],#buildName,#savedPanel .savedTools input{border:0;border-radius:3px;background-color:var(--well);box-shadow:var(--sink)}
+#inventoryPanel>input[type=search],dialog input[type=search],#savedPanel .savedTools input{flex:none;height:41px;min-height:0;padding:0 13px 0 40px;color:var(--ink);font:500 13px/1 Archivo,sans-serif;
  background:var(--lens) 13px 50%/18px no-repeat var(--well)}
-:is(#inventoryPanel>input[type=search],dialog input[type=search])::placeholder{color:var(--muted);opacity:1}
+:is(#inventoryPanel>input[type=search],dialog input[type=search],#savedPanel .savedTools input)::placeholder{color:var(--muted);opacity:1}
 dialog.compareSheet input[type=search]{align-self:center}
-.find:focus-within,#inventoryPanel>input[type=search]:focus-visible,dialog input[type=search]:focus-visible,#buildName:focus-visible{outline:2px solid var(--ink)!important;outline-offset:-2px!important}
+.find:focus-within,#inventoryPanel>input[type=search]:focus-visible,dialog input[type=search]:focus-visible,#buildName:focus-visible,#savedPanel .savedTools input:focus-visible{outline:2px solid var(--ink)!important;outline-offset:-2px!important}
 .find input:focus-visible{outline:0!important}
 @media(max-width:800px){#inventoryPanel>input[type=search],dialog input[type=search]{height:43px;font-size:16px}}
 /* Four equal tabs; the chosen one is inked in, whichever line it is. */
@@ -656,7 +657,7 @@ dialog h2{font:italic 900 21px/1.05 Archivo,sans-serif!important;font-stretch:62
 #savedList>.empty{gap:8px}
 #savedList .empty button{width:195px;min-height:40px;margin-top:0;padding:8px 14px;border-radius:3px;font-size:13px;font-weight:700}
 #savedList .empty p+button{margin-top:10px;background:var(--ink);color:var(--paper)}
-#savedList .empty .emptyImport{background:var(--well);box-shadow:var(--rim);color:var(--ink)}
+#savedList .empty .emptyImport{border:1.5px solid var(--outline);background:none;box-shadow:none;color:var(--ink)}
 /* Close marks are drawn, so each sits level with the title beside it. */
 /* The label is kept for readers at no size; without a line of its own, or it would push the drawn X off centre. */
 #closeCollection,dialog :is(button[aria-label=Close],.invClose):not(:has(svg)){display:grid;place-items:center;font-size:0;line-height:0;gap:0;align-content:center;border-radius:0;background:none;color:var(--muted)}
@@ -1240,7 +1241,7 @@ dialog.comboActions>button[aria-label=Close]{padding:0;transition:color .2s var(
 #savedList .savedBey.insertBefore{box-shadow:inset 0 3px var(--ink)}
 #savedList .savedBey.insertAfter{box-shadow:inset 0 -3px var(--ink)}
 #savedList .savedBey.dragSource{opacity:.4}
-#savedList .empty>b,.invWelcome>b{font:italic 900 21px/1.1 Archivo,sans-serif;font-stretch:70%;text-transform:uppercase}
+#savedList .empty>b,.invWelcome>b{font:italic 900 21px/1.1 Archivo,sans-serif;font-stretch:70%;letter-spacing:0;word-spacing:.14em;text-transform:uppercase}
 #savedList .empty p,.invWelcome p{max-width:30ch;line-height:1.45;color:var(--muted);text-wrap:balance}
 #list button.clearResults,#savedList .clearResults{display:block;text-align:center;width:100%;padding:16px 8px;background:var(--wash);border-radius:3px}
 dialog h2{line-height:1.15!important;text-wrap:balance;overflow-wrap:anywhere}
@@ -1270,7 +1271,11 @@ dialog h2 small[lang=ja]{display:block;margin-top:6px;color:var(--muted);font:70
  body.browsing:not(.deckMode,.sheetMini,.sheetTall):has(#back:not([hidden])):not(:has(#search:focus)) {--sheet:min(70dvh,max(430px,63dvh));--sheetHeight:min(70dvh,max(430px,63dvh))}
  body.browsing:not(.deckMode) #scene{transition:height .32s var(--mo-ease),opacity .22s ease}
  body.browsing.draggingPanel:not(.deckMode) #scene{transition:none}
- #inventoryTab .mobileStock{display:block;position:absolute;right:0;top:calc(100% + 4px);font:700 10px Archivo,sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none}
+ /* What the Bey on show lacks: a count on the Inventory mark, or a green point when every part is owned. */
+ #inventoryTab .mobileStock{display:grid;place-items:center;position:absolute;left:auto;right:1px;top:3px;width:auto;min-width:16px;height:16px;padding:0 4px;overflow:visible;clip-path:none;border-radius:8px;background:#d22f27;box-shadow:0 0 0 2px var(--print);color:#fff;font-size:0;pointer-events:none}
+ #inventoryTab .mobileStock:before{content:attr(data-count);position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 Archivo,sans-serif}
+ #inventoryTab .mobileStock[data-count=""]{min-width:9px;width:9px;height:9px;padding:0;right:4px;top:6px;background:#2f9e5b}
+ #inventoryTab .mobileStock:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){body.browsing:not(.deckMode) #scene{transition:none}}
 
@@ -1534,7 +1539,7 @@ body:has(.lid.pulling) #skipIntro{cursor:grabbing}
     and Spin and Analyze standing just above the parts. A long name takes two lines; it is not cut. */
  body.deckMode:not(.browsing) #deckBoard{inset:calc(env(safe-area-inset-top,0px) + var(--top,56px) + 12px) 2% 124px;justify-content:space-between;gap:0}
  body.deckMode:not(.browsing) #deckBoard .deckGrid{flex:1;align-content:center}
- body.deckMode:not(.browsing) #deckBoard .deckGrid b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;max-width:100%;font-size:18px;line-height:1.04;text-wrap:balance}
+ body.deckMode:not(.browsing) #deckBoard .deckGrid b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;max-width:100%;font-size:18px;line-height:1.04;text-wrap:balance}
  body.deckMode:not(.browsing) #deckBoard .deckGrid small{white-space:normal;line-height:1.25}
 }
  /* The parts stand in one row. Up to four share the width; with more (a CX Bey has six or seven) each keeps its width and
@@ -1591,3 +1596,55 @@ body:has(.lid.pulling) #skipIntro{cursor:grabbing}
  @media(prefers-reduced-motion:no-preference){#upright svg{animation:uprightTurn 2.6s var(--mo-ease) infinite}}
  @keyframes uprightTurn{0%,18%{rotate:90deg}48%,82%{rotate:0deg}to{rotate:90deg}}
 }
+
+/* A picture that is still being drawn shows the outline of a Bey, never an empty frame. */
+img[data-url]:not(.ready){content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%238a909c'%3E%3Cpath fill-opacity='.2' fill-rule='evenodd' d='M32 9c7 0 9 3 14 5s8 9 8 14-1 7 0 11-5 11-10 13-8 3-12 3-9-1-13-4-8-7-9-12 1-8 0-12 3-10 8-12 8-6 14-6zm0 12a11 11 0 1 0 0 22 11 11 0 0 0 0-22z'/%3E%3Ccircle cx='32' cy='32' r='7' fill-opacity='.2'/%3E%3C/g%3E%3C/svg%3E")}
+#list img[data-url]:not(.ready),#loadout img[data-url]:not(.ready){background:none}
+
+/* ---- Appearance on a phone: the same rows, in a sheet ---- */
+/* The page behind stays lit: theme, paper and light are seen changing on it. */
+html:has(dialog.lookSheet[open]):after{opacity:0!important}
+dialog.lookSheet #lightPanel{--ctl:min(48vw,190px);position:static;display:grid;width:auto;max-width:none;margin:4px 0 0;padding:0;transform:none;filter:none;isolation:auto}
+dialog.lookSheet #lightPanel:before,dialog.lookSheet #lightPanel>b{display:none}
+dialog.lookSheet #lightPanel>b+button{position:absolute;top:23px;right:62px;height:44px;margin:0;padding:0 10px;font-size:13px}
+dialog.lookSheet #lightPanel :is(.themeRow,.soundRow,label){height:52px;font-size:14px}
+dialog.lookSheet #lightPanel .themeRow :is(#theme,#soundChoice,#paperChoice){height:40px}
+dialog.lookSheet #lightPanel input[type=range]{height:44px}
+dialog.lookSheet #lightPanel :is(#settingsEntry,#settingsEntry+button){min-height:44px;margin-top:12px;border:1.5px solid var(--outline);background:none;box-shadow:none;font-size:13px}
+
+/* ---- Small sheets on a phone: even room, one line under a title, and a foot as wide as the sheet ---- */
+@media(max-width:800px){
+ #saveDialog h2{margin-bottom:0}
+ #saveDialog #summary{margin:6px 0 0}
+ #saveDialog label{display:block;margin:20px 0 8px;font-size:13px;font-weight:700}
+ #saveDialog .actions{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
+ #saveDialog .actions button{height:44px;padding:0 12px}
+ #saveDialog #cancelSave{border:1.5px solid var(--outline);background:none;box-shadow:none;color:var(--ink)}
+ dialog.phoneFilters>h2{margin-top:-19px;margin-bottom:0}
+ dialog.phoneFilters #typeOptions{padding-inline:0}
+ dialog.phoneFilters .showMatches{height:44px;font:700 14px/1 Archivo,sans-serif}
+ dialog.toolsMenu .toolIdentity:after{display:none}
+ dialog.toolsMenu .toolIdentity{padding-bottom:12px;margin-bottom:0}
+ .transferDialog>button:not([aria-label=Close]):not(:has(small)):not(.primary){min-height:44px;border:1.5px solid var(--outline);background:none;box-shadow:none}
+ .transferDialog>textarea+button{border:0!important}
+ body.painting .sharedNotice{display:none}
+ #saveForm{gap:0}
+ #savedPanel .savedTools input{height:44px;font-size:16px}
+ .collectionTransfer button{height:44px}
+ #savedList .savedBey:not(:has(.deckGrip)){grid-template-columns:minmax(0,1fr) 44px}
+ dialog .invActions button:not(:last-child){border:1.5px solid var(--outline);background:none;box-shadow:none}
+ /* A saved Bey's menu and the product list are ruled rows, like every other sheet. Close is the cross in the corner. */
+ dialog.comboActions>button:not([aria-label=Close]),dialog.productSheet.packPicker>section>button{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:48px;margin:0 0 -1px;padding:0;border:0;border-block:1px solid var(--hair);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:15px;text-align:left}
+ dialog.productSheet.packPicker>section>button{padding-block:12px;font-size:14px;line-height:1.3}
+ dialog.comboActions>button[data-act=cancel]{display:none}
+ dialog.comboActions>h2{margin-bottom:14px}
+ dialog.comboActions>button[data-act=delete]:not([aria-label=Close]){color:#c22b22}
+ html[data-theme=dark] dialog.comboActions>button[data-act=delete]:not([aria-label=Close]){color:#ff8078}
+ dialog .workRow[title="Data management"]:after{content:'›';margin-left:auto;color:var(--muted);font-size:18px}
+ /* Compared parts: each side's part fills its half, its name beside the picture, and lines up with the sheet's edge. */
+ dialog.compareSheet .compareDetails section button{width:100%;min-height:44px;justify-content:flex-start;text-align:left;padding:4px 10px 4px 6px}
+ dialog.compareSheet .compareDetails section>:not(button,small){place-self:center}
+}
+#savedPanel .savedTools input{flex:1;width:0}
+@media(min-width:801px){#savedPanel .savedTools input{height:36px}}
+input:placeholder-shown{text-overflow:ellipsis}
