@@ -81,13 +81,18 @@ function showBlader(key){
 }
 // Keep the full name and combo on one baseline even on narrow screens.
 const modelHeading=document.querySelector('.modelName')
+let headingFits=''
 function fitHeading(){
  const width=modelHeading.clientWidth
  if(!width)return
+ // (Measured again only when the name, the room or the lettering as it stands has changed; a late font changes the last.)
+ const state=()=>[width,innerWidth,innerHeight,modelHeading.textContent,...[...modelHeading.children].map(el=>el.offsetWidth)].join('|')
+ if(state()===headingFits)return
  modelHeading.style.removeProperty('font-size')
  const style=getComputedStyle(modelHeading)
  const needed=[...modelHeading.children].reduce((w,el)=>w+el.offsetWidth,parseFloat(style.columnGap))
  if(needed>width-4)modelHeading.style.fontSize=(parseFloat(style.fontSize)*(width-5)/needed)+'px'
+ headingFits=state()
 }
 new ResizeObserver(fitHeading).observe(modelHeading.parentElement)
 document.fonts.ready.then(fitHeading)

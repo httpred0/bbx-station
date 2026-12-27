@@ -165,7 +165,7 @@
  function deck(name){
   const t=tracks[name]
   if(!t.a){
-   t.a=[0,1].map(i=>{const a=new window.Audio();a.preload=i?'metadata':'auto';a.src=new URL(t.file,url).href.split('?')[0];a.volume=0;return a})
+   t.a=[0,1].map(i=>{const a=new window.Audio();a.preload='metadata';a.src=new URL(t.file,url).href.split('?')[0];a.volume=0;return a})
    t.now=0;t.gain=0;t.goal=0;t.cross=0
   }
   return t

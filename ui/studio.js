@@ -113,8 +113,8 @@ function samplePaint(data){
   weights[(bin+1)%36]+=weight*.45
  }
  const peak=Math.max(...weights)
- document.documentElement.style.setProperty('--paint-hue',peak>14?weights.indexOf(peak)*10:210)
- document.documentElement.style.setProperty('--paint-sat',peak>14?'76%':'19%')
+ const page=document.documentElement.style
+ for(const [k,v] of [['--paint-hue',String(peak>14?weights.indexOf(peak)*10:210)],['--paint-sat',peak>14?'76%':'19%']])if(page.getPropertyValue(k)!==v)page.setProperty(k,v)
  paintSample={weights,dark:seen?dark/seen:0}
  document.dispatchEvent(new CustomEvent('paintsample',{detail:paintSample}))
 }
@@ -652,6 +652,8 @@ for(const el of document.querySelectorAll('#scene,.caption,#loadout,#note'))dial
  const messages=boxIntro?['Selecting Blades','Sorting Ratchets','Matching Bits','Applying Stickers','Assembling your Bey']:['Sorting Ratchets','Matching Bits','Assembling your Bey']
  const step=boxIntro?490:630
  const duration=(messages.length+1)*step+60
+ // The carton shows every message before it says Ready, even when the Bey is there sooner: the wait is meant, it is the
+ // Bey being put together. (Not a delay to be optimised away.)
  if(boxIntro)layer.dataset.openAt=performance.now()+duration
  messages.forEach((text,i)=>later(()=>{
   label.animate([{opacity:1},{opacity:0,translate:'0 -4px'}],{duration:105}).onfinish=()=>{

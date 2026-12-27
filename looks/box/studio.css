@@ -113,7 +113,7 @@ form label{margin-top:6px;color:var(--muted)}
 main{margin:0}.caption{top:2%}h1{font-size:22px;margin:5px 0}#specification{font-size:13px}#scene{inset:16% 0 30%}#saveBuild{padding:8px;top:1%;right:0}#saveBuild span,#note{display:none}.controls{bottom:78px;padding:2px;gap:3px}.controls button{width:33px;height:32px}.scale,.angles{padding-right:3px}
 #loadout{bottom:7px;gap:5px}#loadout button,#loadout:has(button:nth-child(4)) button{grid-template-columns:1fr;grid-template-rows:26px 12px 14px;gap:0;height:62px;padding:4px;text-align:center;border-radius:0}#loadout img{grid-row:1}#loadout :is(small,b){font-size:10px;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 aside{gap:8px;padding:10px;border-radius:0;overflow:auto}aside>.library{display:none}aside:has(#back:not([hidden]))>.library{display:flex}h2{font-size:19px}#search{font-size:16px}#list{min-height:106px}.expanded{grid-template-columns:100%}.expanded main{grid-row:2/4}.expanded aside{display:none}#savedPanel{padding:12px}}
-@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}*:not(.band *,.modelName,.modelName *){transition-duration:.01s!important}}
 header #saveBuild{position:relative;inset:auto;margin-left:auto}
 main #theme{position:absolute;right:1%;top:2%;z-index:3}
 @media(min-width:801px) and (min-height:540px){

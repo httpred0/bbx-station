@@ -294,17 +294,35 @@ lit=sum/max(alpha,.0001);
 lit=mix(lit,vec3(.62,.88,1.),highlight);
 frag=vec4(lit,alpha);}
  `
- function device(canvas){
+ // Compiling the light takes most of a second on some machines, and asking for its result makes the page wait for it.
+ // So it is only started here; compiled() looks in on it now and then, and the page stays free meanwhile.
+ const begun=new WeakMap()
+ function begin(canvas){
+  const was=begun.get(canvas)
+  if(was)return was
   const gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:true})
   if(!gl)throw Error('Enable WebGL 2 to view models.')
-  const program=gl.createProgram()
-  for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+  const program=gl.createProgram(),shaders=[[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]].map(([type,src])=>{
    const shader=gl.createShader(type)
-   gl.shaderSource(shader,src);gl.compileShader(shader)
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
-   gl.attachShader(program,shader)
-  }
+   gl.shaderSource(shader,src);gl.compileShader(shader);gl.attachShader(program,shader)
+   return shader
+  })
   gl.linkProgram(program)
+  gl.flush()
+  const work={at:performance.now(),gl,program,shaders,parallel:gl.getExtension('KHR_parallel_shader_compile')}
+  begun.set(canvas,work)
+  return work
+ }
+ async function compiled(canvas){
+  const {at,gl,program,parallel}=begin(canvas)
+  // (Even the first look waits for the graphics process to have taken the work in, so it is not asked right away.)
+  const early=(canvas===model?450:150)-(performance.now()-at)
+  if(parallel&&early>0)await new Promise(r=>setTimeout(r,early))
+  if(parallel)while(!gl.isContextLost()&&!gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,12))
+ }
+ function device(canvas){
+  const {gl,program,shaders}=begin(canvas)
+  for(const shader of shaders)if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const u={}
@@ -649,6 +667,13 @@ frag=vec4(lit,alpha);}
  }
  const small=document.createElement('canvas')
  small.width=small.height=152
+ // The stage's own light starts compiling now, while the rest of the page is still being read; and its Bey's files are
+ // asked for at once, so that they are there when the light is ready.
+ try{begin(model)}catch{}
+ const warm=key=>manifest.then(catalog=>{
+  const files=key.split('~').flatMap(k=>catalog[k.slice(2)]?.[1]||[]).flatMap(d=>d.slice(0,2)).map(f=>f?.split('#')[0])
+  for(const name of new Set(files))if(name&&name!=='badge'&&!name.startsWith('/'))fetch('/assets/'+name).then(r=>r.arrayBuffer()).catch(()=>{})
+ }).catch(()=>{})
  // Only an explicit part choice arms a snap. Thumbnails and hover previews never do.
  let pendingFit
  function fitPart(old,key){
@@ -702,18 +727,40 @@ frag=vec4(lit,alpha);}
  }
  let main,preview,scene,requested,frame,timer,entering,exiting=false
  const previews=new Map()
+ // The Bey on show comes first: thumbnails wait until it is there (or has had its time), so that they do not take the
+ // network and the processor from it.
+ const firstShown=new Promise(r=>{model.addEventListener('load',()=>setTimeout(r,60),{once:true});setTimeout(r,7000)})
+ // A plain thumbnail is kept in the browser for the next visit, under the state of the models and finishes it was drawn
+ // from (bbxPrints, written by the build). One with someone's own paint or stickers is always drawn anew.
+ const shelfName='bbx-thumbs-'+(window.bbxPrints||'')
+ const shelf=window.bbxPrints&&window.caches?caches.open(shelfName).catch(()=>null):Promise.resolve(null)
+ if(window.bbxPrints&&window.caches)caches.keys().then(all=>all.forEach(k=>{if(k.startsWith('bbx-thumbs-')&&k!==shelfName)caches.delete(k)})).catch(()=>{})
+ const keep=(url,blob)=>{
+  previews.set(url,URL.createObjectURL(blob))
+  if(previews.size>320){
+   const [oldest,address]=previews.entries().next().value
+   previews.delete(oldest);setTimeout(()=>URL.revokeObjectURL(address),20000)
+  }
+ }
  async function thumbnail(el){
   const url=el.dataset.url,params=new URL(url,location.href).searchParams,key=params.get('id')
   try{
+   if(!previews.has(url))await firstShown
+   const plain=!params.has('stickers')&&!params.has('paint'),box=plain&&!previews.has(url)?await shelf:null
+   const kept=await box?.match(url).catch(()=>null)
+   if(kept&&!previews.has(url))keep(url,await kept.blob())
    if(!previews.has(url)){
+    await compiled(small)
     preview??=device(small)
     const part=await preview.assemble(key)
     try{
      preview.prepare(JSON.parse(params.get('stickers')||'{}'))
      if(params.has('stickers'))await preview.ready()
      preview.paint(part,key.includes('~')?-.97:-.76,.28,1.06,+params.get('day'),+params.get('day')?1.03:1.11,0,0,0,JSON.parse(params.get("paint")||"{}"))
-     previews.set(url,small.toDataURL('image/webp',.92))
-     if(previews.size>320)previews.delete(previews.keys().next().value)
+     const blob=await new Promise(done=>small.toBlob(done,'image/webp',.92))
+     if(!blob)throw Error('Unable to draw a thumbnail')
+     keep(url,blob)
+     box?.put(url,new Response(blob)).catch(()=>{})
     }finally{part.dispose()}
    }
    if(el.dataset.url===url)el.src=previews.get(url)
@@ -727,9 +774,14 @@ frag=vec4(lit,alpha);}
   if(frame)return
   frame=requestAnimationFrame(async()=>{
    frame=0
-   const key=window.workspace?.preview||id
+   let key=window.workspace?.preview||id
    try{
-    main??=device(model)
+    if(!main){
+     warm(key);await compiled(model);main??=device(model)
+     // The Bey asked for may have changed during that wait (a saved one takes the place of the first): only the one wanted
+     // now counts, or two calls would each drop the other's.
+     key=window.workspace?.preview||id
+    }
     // While the Bey on show is leaving it is still drawn, turning, until the next one is ready to take its place.
     if(exiting){if(scene)main.paint(...view(),false,null);return}
     if(requested!==key){

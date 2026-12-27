@@ -499,7 +499,8 @@ dialog.compareSheet{width:min(720px,95vw)}
 }
 @keyframes workSlide{from{transform:translateY(35%);opacity:0}}
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+ *:not(.band *,.modelName,.modelName *),*::before,*::after{transition-duration:.01ms!important}
 }
 
 .sheetGrip{display:none}

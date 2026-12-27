@@ -147,6 +147,24 @@
  window.boxJapaneseName=jaName
  const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
  const el=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.setAttribute('aria-hidden','true');e.innerHTML=html;return e}
+ // A page-wide value is written only when it changes: every write makes the browser work out the whole page's style again.
+ const wrote={},setVar=(k,v)=>{if(wrote[k]!==v){wrote[k]=v;root.style.setProperty(k,v)}}
+ // The page's own state, for the rules written as "body:has(X)": the build prints them as marks (see build-web.mjs) and
+ // this keeps the marks. Without the build's list (the plain stylesheet) there is nothing to do.
+ const marks=window.bbxMarks||[]
+ if(marks.length){
+  const now={html:'',body:''}
+  const marking=()=>{
+   for(const [tag,host] of [['html',root],['body',document.body]]){
+    const on=marks.flatMap(([t,what],n)=>t===tag&&host.querySelector(what)?['h'+n]:[]).join(' ')
+    if(on!==now[tag]){now[tag]=on;host.dataset.has=on}
+   }
+  }
+  const soon=()=>{marking();requestAnimationFrame(marking)}
+  new MutationObserver(marking).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open','data-page']})
+  for(const type of ['focusin','focusout','pointerdown','pointerup','pointercancel'])addEventListener(type,soon,{capture:true,passive:true})
+  marking()
+ }
  const shown=e=>e&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().height>0
 
  // Every print below comes from one fixed sequence, so the box never changes between visits.
@@ -445,7 +463,7 @@ ${slot}
  const WHEEL=[[0,188],[30,212],[60,238],[90,268],[120,295],[150,325],[180,352],[210,382],[240,396],[270,404],[296,410],[306,546],[330,548],[360,548]]
  const across=h=>{for(let i=1;i<WHEEL.length;i++){const [a,fa]=WHEEL[i-1],[b,fb]=WHEEL[i];if(h<=b)return Math.round(fa+(fb-fa)*(h-a)/(b-a))%360}return 188}
  function secondInk({weights}){
-  const peak=Math.max(...weights),at=weights.indexOf(peak),set=(k,v)=>root.style.setProperty('--'+k,v)
+  const peak=Math.max(...weights),at=weights.indexOf(peak),set=(k,v)=>setVar('--'+k,v)
   if(peak<=14){
    // A grey Bey: the band is inked like the rest of the lettering.
    set('beyBand','var(--ink)');set('onBeyBand','var(--paper)')
@@ -465,13 +483,13 @@ ${slot}
  const put=(node,text)=>{if(node.textContent!==text)node.textContent=text}
  function print(){
   const line=get('family').textContent.trim()||'CX'
-  root.dataset.line=line
+  if(root.dataset.line!==line)root.dataset.line=line
   // The band reads like the one on the box: the product code, then the name in Latin letters over the name and the build.
   // A single part shown on its own keeps the build alone on the large line.
   const name=get('titleId').textContent.trim(),build=get('specification').textContent.trim()
   // A new name is set line by line (box.css, "Touch"), in step with the Bey that arrives.
   if(name&&name!==root.dataset.named){
-   if(root.dataset.named){root.classList.remove('renamed');void root.offsetWidth;root.classList.add('renamed');clearTimeout(print.timer);print.timer=setTimeout(()=>root.classList.remove('renamed'),800)}
+   if(root.dataset.named){if(root.classList.contains('renamed')){root.classList.remove('renamed');void root.offsetWidth}root.classList.add('renamed');clearTimeout(print.timer);print.timer=setTimeout(()=>root.classList.remove('renamed'),800)}
    root.dataset.named=name
   }
   const ja=document.querySelector('#scene.isolated')?'':jaName(name)
@@ -498,14 +516,20 @@ ${slot}
   trim()
  }
  // The parts are one piece: the two outer corners of its top row are cut, and and the labels carry their Japanese only when every one of them fits.
+ let trimmed='',fitted=''
+ const fontsAre=()=>document.fonts?.status
  function trim(){
   const cards=[...loadout.children].filter(shown),top=Math.min(...cards.map(c=>c.getBoundingClientRect().top))
   const row=cards.filter(c=>c.getBoundingClientRect().top<top+4)
   const labels=[...loadout.querySelectorAll('small[data-kana]')]
+  // (Measured again only when something it depends on has changed.)
+  const state=[loadout.clientWidth,innerWidth,fontsAre(),cards.length,row.length,...labels.map(l=>l.textContent+l.dataset.kana+l.clientWidth+l.hasAttribute('data-tight')+l.parentElement.className)].join()
+  if(state===trimmed)return
   for(const card of loadout.children){card.classList.toggle('cutLeft',card===row[0]);card.classList.toggle('cutRight',card===row.at(-1))}
   for(const small of labels)small.removeAttribute('data-tight')
   const tight=labels.some(small=>small.scrollWidth>small.clientWidth+1)
   for(const small of labels)small.toggleAttribute('data-tight',tight)
+  trimmed=[loadout.clientWidth,innerWidth,fontsAre(),cards.length,row.length,...labels.map(l=>l.textContent+l.dataset.kana+l.clientWidth+l.hasAttribute('data-tight')+l.parentElement.className)].join()
  }
  // The action strip is cut at its top-left and bottom-right corners; the buttons at both ends follow those cuts.
  function caps(){
@@ -516,12 +540,18 @@ ${slot}
  let bandEnd=0
  function fitBand(){
   const inner=band.firstChild,large=bandName.lastChild
+  // (Fitted again only when the print, its room or its size as it stands has changed; a late font changes the last.)
+  const state=()=>[band.textContent,bandEnd,innerWidth,innerHeight,shown(bandName),inner.offsetWidth,large.offsetWidth].join('|')
+  if(state()===fitted)return
   band.style.setProperty('--fit',1)
-  if(!bandEnd||!shown(bandName))return
+  if(!bandEnd||!shown(bandName)){fitted=state();return}
   const natural=inner.offsetWidth,room=(bandEnd+40)/COS-14
   if(natural>room)band.style.setProperty('--fit',Math.max(.55,(room-natural+large.offsetWidth)/large.offsetWidth).toFixed(3))
+  fitted=state()
  }
- const watch=new MutationObserver(print)
+ // One Bey changes several of these at once: the band is set once for all of them.
+ let printing=0
+ const watch=new MutationObserver(()=>{printing||=requestAnimationFrame(()=>{printing=0;print()})})
  for(const id of ['family','titleId','specification','loadout','note'])watch.observe(get(id),{childList:true,characterData:true,subtree:true})
  print()
 
@@ -560,6 +590,8 @@ ${slot}
   document.body.append(turn)
  }
  const shortSheet=()=>{
+  // (Only a phone has it; the rows are not even looked at elsewhere.)
+  if(innerWidth>800&&!panel.classList.contains('shortList'))return
   const list=get('list'),back=get('back'),search=get('search'),head=panel.querySelector('.partHeading')
   const rows=list?[...list.children].filter(shown):[]
   const on=innerWidth<=800&&document.body.classList.contains('browsing')&&!!back&&!back.hidden&&/^\s*Variants/.test(head?.textContent||'')&&!search?.value&&rows.length>0&&rows.length<=6
@@ -567,7 +599,7 @@ ${slot}
    // what stands above and below the list keeps its height whatever the sheet's own height is
    const pr=panel.getBoundingClientRect(),lr=list.getBoundingClientRect()
    const need=(lr.top-pr.top)+rows.reduce((h,r)=>h+r.offsetHeight,0)+(pr.bottom-lr.bottom)+4
-   root.style.setProperty('--short',Math.round(Math.min(innerHeight*.72,Math.max(innerHeight*.34,need)))+'px')
+   setVar('--short',Math.round(Math.min(innerHeight*.72,Math.max(innerHeight*.34,need)))+'px')
   }
   if(panel.classList.contains('shortList')!==on){panel.classList.toggle('shortList',on);document.body.classList.toggle('shortSheet',on)}
  }
@@ -578,7 +610,7 @@ ${slot}
    const row=[...loadout.children].filter(shown).map(e=>e.getBoundingClientRect())
    if(row.length){
     const mid=(Math.min(...row.map(r=>r.top))+Math.max(...row.map(r=>r.bottom)))/2,up=Math.round(((logo.offsetParent||box).getBoundingClientRect().bottom-mid)*2)/2+'px'
-    if(root.style.getPropertyValue('--partsMid')!==up)root.style.setProperty('--partsMid',up)
+    setVar('--partsMid',up)
    }
   }
   let edge=header.getBoundingClientRect().bottom+14
@@ -604,7 +636,7 @@ ${slot}
   const plain=innerWidth<=800&&!['browsing','painting','cameraOpen','expanded','deckMode'].some(c=>document.body.classList.contains(c))
   const rise=plain?Math.round(Math.min(96,Math.max(58,innerHeight*.1))):0
   low-=rise
-  if(root.style.getPropertyValue('--bandUp')!==rise+'px')root.style.setProperty('--bandUp',rise+'px')
+  setVar('--bandUp',rise+'px')
   // The camera tools stay clear of the band: they move up into the free paper first, then the band gives way a little.
   let up=0
   if(shown(tools)&&innerWidth>800){
@@ -612,7 +644,7 @@ ${slot}
    const over=t.bottom+lift+12-(low-t.right*.268-thick)
    up=Math.round(Math.min(Math.max(0,over),room));low+=Math.min(18,Math.max(0,over-up))
   }
-  if(up!==lift){lift=up;root.style.setProperty('--toolsUp',lift+'px')}
+  if(up!==lift){lift=up;setVar('--toolsUp',lift+'px')}
   const sheet=lies()
   // The Bey stands in the middle of the sheet, between the title block and the row of parts, over the band and whatever is
   // printed on it, as on the box. In the default view every Bey fills its picture from about a sixth to five sixths of the
@@ -627,13 +659,13 @@ ${slot}
    const clear=apart?room:low-mid*SIN/COS-band.offsetHeight/COS*(over?.7:.45)-top
    const tall=Math.max(240,Math.min(stage.height*.72,scene.offsetWidth,clear/(to-from)))
    const at=top+Math.max(0,room-(to-from)*tall)/2-from*tall
-   root.style.setProperty('--st',Math.round(at-stage.top)+'px');root.style.setProperty('--sb',Math.round(stage.bottom-at-tall)+'px')
+   setVar('--st',Math.round(at-stage.top)+'px');setVar('--sb',Math.round(stage.bottom-at-tall)+'px')
   }
   bandEnd=dock.height>dock.width&&shown(bar)?dock.left-22:Math.min(sheet.left>innerWidth*.4?sheet.left:innerWidth,innerWidth)-20
   fitBand()
   caps();corner()
   field(Math.round(edge),Math.round(low),sheet)
-  for(const [k,v] of [['y0',edge],['by',low],['ax',sheet.left],['ay',sheet.top],['aw',sheet.width],['ah',sheet.height]])root.style.setProperty('--'+k,Math.round(v)+'px')
+  for(const [k,v] of [['y0',edge],['by',low],['ax',sheet.left],['ay',sheet.top],['aw',sheet.width],['ah',sheet.height]])setVar('--'+k,Math.round(v)+'px')
   trim()
  }
  // The speed field is printed again whenever the box changes size: always the same composition, placed and trimmed anew.

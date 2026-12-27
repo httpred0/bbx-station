@@ -111,7 +111,7 @@ const retail=(()=>{
   image.className='ready'
   image.alt=item.name
   image.loading='lazy'
-  image.src='/ui/photos/'+item.key+'.png?v=full4'
+  image.src='/ui/photos/'+item.key+'.webp'
   return image
  }
  function element(tag,text){

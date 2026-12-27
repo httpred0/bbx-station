@@ -76,7 +76,8 @@ if(!original){
   for(const file of new Set([...Object.values(data.partPhotos),...Object.values(data.assemblyPhotos)]))await access('ui/part-photos/'+file)
   await cp('ui/part-photos',output+'/ui/part-photos',{recursive:true})
   data.photos=JSON.parse(await readFile('ui/photo-catalog.json','utf8'))
-  await cp('ui/photos',output+'/ui/photos',{recursive:true})
+  // (The product photos are shown from their WebP copies; the PNG originals stay in the repository.)
+  await cp('ui/photos',output+'/ui/photos',{recursive:true,filter:f=>!f.endsWith('.png')})
   data.aliases=JSON.parse(await readFile('ui/aliases.json','utf8'))
   data.products={}
   const seen=new Set()
@@ -280,6 +281,32 @@ const boxPage=original||stadium?'':page
   .replace(/<link href="https:\/\/fonts\.googleapis[^>]*>/,'<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Inter+Tight:wght@500;600;700&family=Noto+Sans+JP:wght@900&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">')
   .replace('/ui/studio.css','/ui/box/studio.css').replace('/ui/paint.css"','/ui/box/paint.css"><link rel="stylesheet" href="/ui/box/box.css"')
   .replace('</body>','<script src="/ui/box/box.js"></script><script src="/ui/box/audio.js"></script></body>')
+// "body:has(X)" makes a browser look at the whole page again whenever anything on it changes, which cost most of the time
+// of a Bey change. The stylesheets keep it, as it is the clear way to write them; here it becomes "body:is([data-has~=hN],X)",
+// which weighs the same and (the page's root being no X itself) is true only while box.js marks the page with hN.
+const marks=[]
+if(boxPage)for(const name of ['studio.css','paint.css','box.css']){
+ const file=output+'/ui/box/'+name,css=await readFile(file,'utf8')
+ let made='',at=0
+ for(const start of css.matchAll(/(?<![\w.#-])(html|body)(?=[.:[])/g)){
+  let i=start.index+4
+  if(i<at)continue
+  while(i<css.length&&!/[\s,{>+~)]/.test(css[i])){
+   if(css.startsWith(':has(',i)){
+    let end=i+5;for(let deep=1;deep;end++)deep+=css[end]==='('?1:css[end]===')'?-1:0
+    const what=css.slice(i+5,end-1)
+    let n=marks.findIndex(m=>m[0]===start[1]&&m[1]===what)
+    if(n<0)n=marks.push([start[1],what])-1
+    made+=css.slice(at,i)+`:is([data-has~=h${n}],${what})`
+    at=i=end
+   }else if(css[i]==='('||css[i]==='['){const close=css[i]==='('?')':']',open=css[i];for(let deep=0;;i++){deep+=css[i]===open?1:css[i]===close?-1:0;if(!deep){i++;break}}}
+   else i++
+  }
+ }
+ made+=css.slice(at)
+ if(/(?<![\w.#-])(html|body)[^\s,{>]*:has\(/.test(made))throw Error('A page-wide :has() was left in '+name)
+ await writeFile(file,made)
+}
 const site=boxPage||page
 // The handover must reach the page whole: the replacements above could land inside it.
 if(boxPage&&!boxPage.includes(carryScript))throw Error('The handover script was altered')
@@ -294,5 +321,8 @@ if(!original&&!stadium){
   for(const folder of ['stadium','box','package','futurista'])await rm(output+'/'+folder,{recursive:true,force:true})
   for(const file of ['studio.css','paint.css'])await rm(output+'/ui/'+file,{force:true})
 }
-await writeFile(output+'/index.html',site.replace(/((?:src|href)=")(\/ui\/[^"]+\.(?:js|css))"/g,(_,attr,path)=>attr+versioned.get(path)+'"'))
+// What a thumbnail is drawn from: the thumbnails a browser kept from an earlier visit are dropped when any of it changes.
+const drawn=createHash('sha256').update(await readFile(output+'/ui/webgl.js')).update(original?'':await readFile(output+'/ui/retail.js')).update(await readFile(output+'/assets/parts.json')).update(JSON.stringify(data.partPhotos||{})).digest('hex').slice(0,12)
+const early=`<link rel="preload" href="/assets/parts.json" as="fetch" crossorigin><script>window.bbxPrints='${drawn}';window.bbxMarks=${JSON.stringify(marks).replaceAll('<','\\u003c')}</script>`
+await writeFile(output+'/index.html',site.replace('</title>',()=>'</title>'+early).replace(/((?:src|href)=")(\/ui\/[^"]+\.(?:js|css))"/g,(_,attr,path)=>attr+versioned.get(path)+'"'))
 console.log('Ready:',Object.keys(parts).length,'parts and variants,',files.size,'shared assets')

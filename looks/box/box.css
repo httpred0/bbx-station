@@ -740,6 +740,13 @@ body.painting small[role=status]{color:var(--ink)}
 /* ---- Inventory: the row under the pointer takes the same light grey wash as a row of the library ---- */
 .invList{margin:0 -8px}
 .invList>div{padding:0 8px;border-radius:3px}
+/* Lettering that a script fits to its room is measured right after its size is set, so its size never moves by a transition
+   (with reduced motion the app gives every element a very short one). */
+.bandName strong,.modelName,.modelName>*{transition:none!important}
+/* Long lists: what is out of sight is not worked out until it comes near. The chosen row is left out, since its mark slides
+   in from the row that had it. */
+#list>button:not(.on){content-visibility:auto;contain-intrinsic-size:auto 65px}
+.invList>div{content-visibility:auto;contain-intrinsic-size:auto 68px}
 @media(hover:hover){.invList>div:hover{background:var(--wash)}}
 /* ==== Phones: sheets, reach and touch (start) ====
    On a phone every panel that covers the stage is a sheet standing on the bottom edge: full width, no taller than 88% of

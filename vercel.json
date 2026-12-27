@@ -4,5 +4,45 @@
   "installCommand": "",
   "buildCommand": "node build-web.mjs",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/evo", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/evo",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/ui/(.*)\\.(png|webp|jpg|svg|wav|mp3|ttf|json)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/ui/(.*)\\.(js|css)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/([0-9a-f]{24})\\.(bin|webp)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }
