@@ -264,9 +264,10 @@ window.deckView=(()=>{
   const toggle=line('button',board.classList.contains('allColors')?'Dim other Beys':'Show all colors')
   toggle.className='colorToggle';toggle.onclick=()=>{board.classList.toggle('allColors');d.close()}
  }
- async function open(start,name){
+ // (received: the three Beys of a shared link, which are not in the collection until saved.)
+ async function open(start,name,received){
   if(draft)return
-  const items=builds.slice(start,start+3)
+  const items=received||builds.slice(start,start+3)
   if(items.length!==3)return
   prior={initial,editing,combo:combo.slice(),paint:window.paintStudio.colors,stickers:window.stickers.value,category:category.value}
   await panelOpen(false,false,false,false,true)
@@ -284,7 +285,9 @@ window.deckView=(()=>{
   if(!draft)return
   if(save){
    draft[0].deck=heading.value.trim()||heading.defaultValue
-   const next=builds.map(b=>draft.find(d=>d.uid===b.uid)||b)
+   // A deck is three neighbours in the collection, so a received one goes first: every other deck stays whole.
+   const added=draft.some(d=>!builds.some(b=>b.uid===d.uid))
+   const next=added?[...draft,...builds]:builds.map(b=>draft.find(d=>d.uid===b.uid)||b)
    if(!persist(next,next.map(b=>b.deck)))return flash('Storage unavailable')
   }else if(!discard&&(heading.value!==heading.defaultValue||baseline!==JSON.stringify(draft.map(b=>b.parts)))){
    const box=retail.details('Discard deck changes?','Your saved deck will stay unchanged.')

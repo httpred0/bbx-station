@@ -6,6 +6,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/bey/:beys(.*)",
+      "destination": "/api/share?kind=bey&beys=:beys"
+    },
+    {
+      "source": "/deck/:beys(.*)",
+      "destination": "/api/share?kind=deck&beys=:beys"
+    },
+    {
       "source": "/evo",
       "destination": "/index.html"
     }

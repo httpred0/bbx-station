@@ -3,7 +3,8 @@
    layer and hold the layout, so any rule here wins. */
 :root{
  --tan:.268; /* every diagonal runs at 15 degrees */
- /* Card stock: the sheet, the same sheet in shade, and the printed face of the box. */
+ /* Card stock: the sheet, the same sheet in shade, and the printed face of the box. The grain is barely there: on the
+    printed face and the sheet beside it, never on the glossy pieces, and any stronger the white looks dirty. */
  --grain:url(grain.webp);
  --paper:#fdfdfc;--paper2:#eceef1;--print:#f3f4f7;
  /* The stock is laminated, as the box is. A coated piece has no tooth: its tone cools a little towards the foot (--board),
@@ -90,7 +91,7 @@ html[data-theme=dark][data-line=UX]{--text:#ff9a3c}
 html[data-theme=dark][data-line=CX]{--text:#ff6bb5}
 
 body,button,input,textarea,select{font-family:Archivo,'Segoe UI',sans-serif}
-body{background:var(--print);letter-spacing:0}
+body{background:var(--grain) var(--print);letter-spacing:0}
 body:before,body.expanded:before,main:before,main:after,#scene:before,#scene:after{display:none!important}
 ::selection{background:var(--ink);color:var(--paper)}
 
@@ -99,7 +100,7 @@ body:before,body.expanded:before,main:before,main:after,#scene:before,#scene:aft
  --w:calc(100vw - var(--side) - 22px);--cx:calc(var(--w)/2);--bt:clamp(84px,calc(var(--w)*.121),124px);background:var(--print)}
 .expanded .box{--w:100vw}
 .box>i{position:absolute;inset:0}
-.box .face{background:var(--print)}
+.box .face{background:var(--grain) var(--print)}
 /* ---- The lamp ----
    The gloss does not stand still and does not wait for the pointer: a lamp sways slowly over the desk, and its glare
    drifts across the face of the box, the sheet and the part cards. Each glare is a layer of its own that only slides,
@@ -137,7 +138,8 @@ aside:after,#loadout button:after{content:'';display:block;position:absolute;ins
 html[data-theme=dark] #beyCharm{color:#35b4e3}
 #beyCharm:before{content:'';position:absolute;inset:-9px;border-radius:50%}
 #beyCharm svg{display:block;width:100%;height:100%;margin:0;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round}
-#beyCharm .head{fill:var(--paper)}
+/* A hand stamp: line only, the paper shows through, and the ink missed a few spots and is thin where it was pressed less. */
+#beyCharm svg{mask:url(stamp.webp) 0 0/100% 100%}
 #beyCharm .eye{fill:currentColor;stroke:none}
 #beyCharm:active{scale:.9}
 #beyCharm:focus-visible{outline-offset:2px}
@@ -179,7 +181,7 @@ html[data-theme=dark] #loadout button.on{background-color:#e3e6eb;color:#16191e}
 .strokes .k7{fill:color-mix(in srgb,var(--brush) 76%,var(--brush3))}.strokes .k8{fill:color-mix(in srgb,var(--brush) 90%,var(--brush3))}.strokes .k9{fill:url(#ink-bladeTint);opacity:.75}
 .strokes .k10{fill:var(--print)}.strokes .k11{fill:var(--brush3)}.strokes .k12{fill:url(#ink-bladeDeep)}
 /* The top of the box is the same sheet left unprinted. The speed field never reaches it; the band is tucked under it. */
-.box .flap{bottom:auto;height:var(--y0,200px);background:var(--print)}
+.box .flap{bottom:auto;height:var(--y0,200px);background:var(--grain) var(--print)}
 
 /* The code band, set out as on the box: the product code, then the name over the build. */
 .band{position:absolute;left:-40px;width:190vw;height:var(--bt);transform-origin:0 100%;rotate:-15deg;background:var(--band);color:#fff;white-space:nowrap;transition:background-color .45s,color .45s;
@@ -223,8 +225,8 @@ html[data-theme=dark] .hole stop{stop-color:#000}
 @media(min-width:801px){
  body:not(.expanded) .boxArt{mask-image:linear-gradient(90deg,#000 var(--ax, var(--w)),transparent calc(var(--ax, var(--w)) + var(--aw,var(--side))))}
  .box .cast i{opacity:.6}
- body aside{background:linear-gradient(180deg,#fcfcfdd9,#eaedf2d9)}
- html[data-theme=dark] body aside{background:linear-gradient(180deg,#252932d9,#181b22d9)}
+ body aside{background:var(--grain),linear-gradient(180deg,#fcfcfdd9,#eaedf2d9)}
+ html[data-theme=dark] body aside{background:var(--grain),linear-gradient(180deg,#252932d9,#181b22d9)}
  /* The shadow leaves and returns with its sheet when the stage is expanded: the same move in the same time. */
  .box .cast{transition:transform .38s var(--ease),opacity .35s}
  .expanded .box .cast{opacity:0;transform:translateX(50px);transition:transform .38s var(--ease),opacity .35s,visibility 0s .38s}
@@ -251,14 +253,13 @@ html[data-theme=dark] .trail{--s1:hsl(var(--paint-hue,205) 80% 40%)}
 @media(min-width:801px){body:not(.expanded,.deckMode) #scene{inset:var(--st,17%) 0 var(--sb,11%)}}
 
 /* ---- Hang tab: logo and the seals that switch panels ---- */
-/* The wordmark is set as the Bey titles are: the display face, leaning, the name in ink and the second word in the build's grey. */
+/* The wordmark: the name in ink and the second word in the build's grey, as in the Bey titles. */
 header .logo{color:var(--ink);font-family:Archivo,'Segoe UI',sans-serif;font-style:italic;font-stretch:62%;font-size:25px;letter-spacing:.005em;text-transform:uppercase}
-/* The face leans 9 degrees and STATION is drawn at 19: BBX is leaned the rest of the way, so every stem of the mark runs parallel. */
-header .logo b,.lid .maker b{transform:skewX(-10.2deg);transform-origin:0 80%}
-header .logo b{font-weight:900}
+/* Both words are drawn (box.js) on one cap height and one lean of 19 degrees: BBX whole and in ink, STATION in two lanes. */
+header .logo b{font-weight:900;translate:0 .03em}
 /* STATION is drawn in lanes (box.js) and printed in the light grey of a build, beside the name in ink. On the dark theme that
    grey is lifted: the lanes are too thin to carry the title's. */
-header .logo em{font-style:italic;font-weight:900;margin-left:.33em;translate:0 .03em;color:var(--build)}
+header .logo em{font-style:italic;font-weight:900;margin-left:.09em;translate:0 .03em;color:var(--build)}
 html[data-theme=dark] header .logo em{color:#8f96a3}
 @media(min-width:801px) and (max-width:1060px){header .logo{font-size:22px}}
 body header .panelSwitch:has(#inventoryTab){gap:6px;background:none;box-shadow:none}
@@ -375,6 +376,11 @@ html[data-theme=dark] :is(#lightPanel,#speedPanel){--paper:#242830;filter:drop-s
 :is(#lightPanel,#speedPanel,#paintPanel label) input[type=range]::-moz-range-thumb{width:8px;height:18px;border:0;border-radius:1.5px;background:var(--ink);box-shadow:0 0 0 2px var(--paper);transform:skewX(var(--lean))}
 #note:not(:empty){background:var(--paper);color:var(--ink);font-weight:700;width:max-content;max-width:94%;left:50%;right:auto;translate:-50% 0;margin:0;padding:4px 10px;height:auto;z-index:3;border-radius:3px;box-shadow:var(--rest)}
 #note.hint{display:none}
+/* What came with a shared link: a slip over the parts, with the one thing to do about it. */
+.sharedNotice{position:absolute;z-index:6;left:50%;bottom:calc(1% + 92px);translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:94%;padding:5px 5px 5px 13px;border-radius:3px;background:var(--paper);color:var(--ink);box-shadow:var(--rest);font:600 13px/1.2 Archivo,sans-serif;white-space:nowrap;animation:mo-veil 220ms var(--mo-soft)}
+.sharedNotice button{min-height:32px;padding:0 12px;border-radius:3px;background:var(--ink);color:var(--paper);font:700 13px/1 Archivo,sans-serif}
+body.hasShared #note{visibility:hidden}
+body:is(.expanded,.deckMode) .sharedNotice{display:none}
 #note button{color:inherit}
 
 /* ---- Parts: one row cut from the back of the box, its two outer corners trimmed ---- */
@@ -503,8 +509,8 @@ dialog h2{font:italic 900 21px/1.05 Archivo,sans-serif!important;font-stretch:62
 .lid .upper{position:absolute;left:0;right:0;top:0;height:calc(50% - var(--tapeW)/2);display:grid;place-items:center;padding-top:clamp(18px,5.2vmin,54px)}
 .lid .maker{display:flex;align-items:center;white-space:nowrap;font:italic 900 clamp(34px,min(10.4vmin,9.6vw),104px)/1 Archivo,'Segoe UI',sans-serif;font-stretch:62%;letter-spacing:.005em;text-transform:uppercase}
 .lid .maker svg{flex:none;width:2.52em;height:1.62em;margin-right:.4em}
-.lid .maker b{font-weight:900}
-.lid .maker em{font-style:italic;font-weight:900;margin-left:.33em;translate:0 -.008em;opacity:.5}
+.lid .maker b{font-weight:900;translate:0 -.008em}
+.lid .maker em{font-style:italic;font-weight:900;margin-left:.09em;translate:0 -.008em;opacity:.5}
 .lid .lower{position:absolute;left:0;right:0;bottom:0;height:calc(50% - var(--tapeW)/2);display:grid;justify-items:center;align-content:center;gap:clamp(12px,3vmin,30px);padding-bottom:clamp(8px,2.4vmin,26px)}
 .lid .lot{display:flex;align-items:center;gap:calc(var(--ph)*.17);white-space:nowrap}
 .lid .lot em{font:900 calc(var(--ph)*.27)/1 'Noto Sans JP',sans-serif;font-style:normal;letter-spacing:.05em;padding:.42em .5em .46em;border:max(1.5px,calc(var(--ph)*.026)) solid;border-radius:3px}
@@ -794,6 +800,9 @@ body.painting small[role=status]{color:var(--ink)}
   padding:5px 11px;border-radius:3px;background:var(--ink);color:var(--paper);font:700 12px/1.25 Archivo,sans-serif;text-align:center;box-shadow:var(--rest);
   opacity:0;transition:opacity .3s var(--mo-soft,ease)}
  #coach.on{opacity:1}
+ .sharedNotice{bottom:calc(var(--rack) + var(--bar) + 20px)}
+ .sharedNotice button{min-height:36px}
+ body.hasShared #coach,body:is(.browsing,.cameraOpen) .sharedNotice{display:none}
  body:is(.browsing,.expanded,.cameraOpen,.deckMode) #coach,body:has(#paintPanel:not([hidden])) #coach{display:none}
  #beyCharm:before{inset:-10px}
  /* Notices sit under the header, where they cover no button, on one line; centred by their margins, because the app's

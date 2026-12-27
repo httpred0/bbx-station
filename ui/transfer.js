@@ -25,8 +25,9 @@
  window.exportDeck=(start,name)=>{
   const trio=builds.slice(start,start+3)
   if(trio.length!==3)return
-  trio[0]={...trio[0],deck:name}
-  download(trio,'BBX Station - '+name)
+  display('Share deck',name,[
+   choice('Share link','Opens the three Beys in 3D, ready to save.'+without(trio.some(photos)),()=>send(deckLink(trio,name),name)),
+   choice('Deck · TXT','Parts, colors and custom finishes',()=>{trio[0]={...trio[0],deck:name};download(trio,'BBX Station - '+name)})])
  }
  function download(items,name){
   const file=new Blob([encode(items)],{type:'text/plain;charset=utf-8'})
@@ -119,12 +120,67 @@
    action('Restore from JSON',()=>input.click())])
  }
  window.readDraft=parseBuild
+ // A Bey as an address: /bey/<part>.<part>.<part>?paint=…&name=…, and three of them for a deck: /deck/<bey>/<bey>/<bey>.
+ // Everything is in the address, nothing is stored anywhere. api/share.js reads the same form for the link's preview.
+ // Paint is written <part>-<surface>-<hex>-<finish>-<opacity>, one after the other. Photos used as stickers do not fit.
+ // (Chat apps end a link at the first odd character, or drop a last one, so names keep only letters, digits and %.)
+ const inUrl=t=>encodeURIComponent(t).replace(/[!'()*._~-]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())
+ const photos=b=>Object.values(b.stickers||{}).some(v=>v.src)
+ function linkParts(b,n=''){
+  const paint=Object.entries(b.paint||{}).map(([region,ink])=>{
+   const [k,i]=region.split(':');return [b.parts.indexOf(k),i,ink.hex.slice(1).toLowerCase(),ink.finish,Math.round(ink.alpha*100)].join('-')
+  }).join('_')
+  const stripes=Object.values(b.stickers||{}).find(v=>!v.src)
+  return {path:b.parts.join('.'),query:[paint&&'paint'+n+'='+paint,stripes&&'stripes'+n+'=1',b.name!==label(b.parts)&&'name'+n+'='+inUrl(b.name)].filter(Boolean)}
+ }
+ function beyLink(b){
+  const {path,query}=linkParts(b)
+  return location.origin+'/bey/'+path+(query.length?'?'+query.join('&'):'')
+ }
+ function deckLink(trio,name){
+  const all=trio.map((b,i)=>linkParts(b,i+1)),query=all.flatMap(p=>p.query)
+  if(name)query.push('deck='+inUrl(name))
+  return location.origin+'/deck/'+all.map(p=>p.path).join('/')+(query.length?'?'+query.join('&'):'')
+ }
+ // What the address asks to show, or null. Throws when the link is damaged.
+ window.readLink=catalog=>{
+  const [,kind,...rest]=location.pathname.split('/')
+  if(!['bey','deck'].includes(kind))return null
+  check(rest.length===(kind==='deck'?3:1))
+  const beys=rest.map((path,at)=>{
+   const n=kind==='deck'?at+1:'',parts=path.split('.'),paint={},stickers={}
+   check(parts.length<=6&&parts.every(k=>retail.entries.has(k)))
+   for(const ink of (queryParams.get('paint'+n)||'').split('_').filter(Boolean)){
+    const [part,surface,hex,finish,alpha]=ink.split('-')
+    check(parts[+part]);paint[parts[+part]+':'+Number(surface)]={hex:'#'+hex,finish:+finish,alpha:+alpha/100}
+   }
+   const striped=queryParams.has('stripes'+n)&&parts.find(k=>stripeZone(k))
+   if(striped)stickers[stripeZone(striped)]={key:striped}
+   const name=(queryParams.get('name'+n)||'').replace(/\s+/g,' ').trim().slice(0,180)||label(parts)
+   return parseBuild({name,parts,paint,stickers,view:[-.44,.3,1],light:100,opacity:100},catalog)
+  })
+  return {kind,beys,name:(queryParams.get('deck')||'').replace(/\s+/g,' ').trim().slice(0,44)}
+ }
+ window.sameBuild=(a,b)=>fingerprint({...a,view:0,light:0,opacity:0})===fingerprint({...b,view:0,light:0,opacity:0})
+ async function send(url,title){
+  // A phone has its own sheet for this (WhatsApp and the rest); a desktop gets the link to paste.
+  if(navigator.share&&mobileLayout.matches){
+   try{await navigator.share({title,url});return}catch(e){if(e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(url);flash('Link copied')}
+  catch{
+   const field=document.createElement('textarea');field.readOnly=true;field.value=url;field.setAttribute('aria-label','Link')
+   display('Copy this link',title,[field]);field.select()
+  }
+ }
+ const without=some=>some?' Photo stickers are not included.':''
+ window.shareBey=b=>send(beyLink(b),b.name)
  window.backupMenu=backupMenu
  const trigger=document.getElementById('exportPNG')
  trigger.title='Export combo, collection or PNG'
  trigger.onclick=()=>{
   const b=activeBuild()
-  const options=[choice('Combo · TXT','Parts, colors and custom finishes',()=>download([b],b.name)),
+  const options=[choice('Share link','Opens this Bey in 3D, ready to save.'+without(photos(b)),()=>window.shareBey(b)),choice('Combo · TXT','Parts, colors and custom finishes',()=>download([b],b.name)),
    choice('Copy text','Copy the full combo and its import data',async()=>{
     try{await navigator.clipboard.writeText(encode([b]));flash('Combo copied')}
     catch{download([b],b.name);flash('Clipboard unavailable. Downloaded TXT instead.')}

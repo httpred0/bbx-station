@@ -36,6 +36,7 @@ window.workspace=(()=>{
    const changed=next.parts.filter(k=>!state.parts.includes(k))
    recent=[...new Set([...changed,...recent])].slice(0,16)
   }
+  leaveLink()
   if(next.paint!==state.paint||next.stickers!==state.stickers||next.parts.join()!==state.parts.join()||next.source!==state.source){
    past.push(state);if(past.length>36)past.shift();future=[]
   }
@@ -55,6 +56,40 @@ window.workspace=(()=>{
   if(!from.length)return
   to.push(state);apply(from.pop());track()
  }
+ // A shared link keeps its address until the Bey is changed or saved: from then on, reloading must bring back the work.
+ function leaveLink(){
+  if(!/^\/(bey|deck)\//.test(location.pathname))return
+  window.history.replaceState(null,'','/')
+  try{if(window.top!==window&&window.top.bbxStage)window.top.history.replaceState(null,'','/')}catch{}
+ }
+ document.addEventListener('bbx:saved',leaveLink)
+ // Nothing is said while the carton is closed.
+ const ready=fn=>document.getElementById('intro')?document.addEventListener('bbx:unbox',()=>setTimeout(fn,2300),{once:true}):setTimeout(fn,900)
+ function received(link){
+  const [bey]=link.beys,mine=state
+  apply({...bey,editing:null})
+  // One Undo away: the draft that was here before the link.
+  if(!same(mine,state)&&localStorage.getItem(key))past.push(mine)
+  if(link.kind==='deck')return ready(()=>{leaveLink();deckView.open(0,link.name||'Shared deck',link.beys)})
+  if(builds.some(b=>window.sameBuild(b,bey)))return
+  ready(()=>{
+   if(!same({...bey,editing:null},state))return
+   const notice=el('div','Shared with you'),gone=()=>{notice.remove();document.body.classList.remove('hasShared')},add=btn('Add to Collection',()=>{
+    if(!persist([...builds,bey]))return flash('Storage unavailable')
+    gone();editing=bey.uid;show();state=current();leaveLink()
+    window.bbxSound?.('save');document.dispatchEvent(new CustomEvent('bbx:saved',{detail:{updated:false}}));flash('Saved to Collection')
+   })
+   notice.className='sharedNotice';notice.setAttribute('role','status');notice.append(add);document.getElementById('loadout').after(notice)
+   document.body.classList.add('hasShared')
+   setTimeout(gone,25000)
+  })
+ }
+ webRenderer.manifest.then(catalog=>{
+  let link
+  try{link=window.readLink(catalog)}catch{leaveLink();return ready(()=>flash('This link is incomplete. Ask for it again.'))}
+  // (After the draft, which is put back first.)
+  if(link)setTimeout(()=>received(link))
+ })
  window.addEventListener('pagehide',()=>{if(saved==='Saving draft…')persistDraft()})
  try{
   const raw=JSON.parse(localStorage.getItem(key))

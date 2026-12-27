@@ -169,7 +169,7 @@ function deckTitle(start){
    return button
   }
   heading.prepend(iconButton('openDeck','View deck in 3D','<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.25"/>',()=>deckView.open(start,input.value)))
-  heading.append(iconButton('exportDeck','Export deck as TXT','<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',()=>window.exportDeck(start,input.value)))
+  heading.append(iconButton('exportDeck','Share deck','<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',()=>window.exportDeck(start,input.value)))
  }
  input.before(trio);savedList.append(heading)
 }
@@ -380,6 +380,7 @@ function manageCombo(b,index,open,label){
   }
   label.replaceWith(field);field.focus();field.select()
  })
+ add('Share link',()=>window.shareBey(b))
  add('Duplicate',()=>{
   const copy={...b,uid:crypto.randomUUID(),name:b.name.slice(0,174)+' copy',deck:undefined}
   if(!persist([...builds,copy]))return flash('Storage unavailable')

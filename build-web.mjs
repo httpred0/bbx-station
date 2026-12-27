@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {mkdir,copyFile,readFile,writeFile,cp,access,rm} from 'node:fs/promises'
+import {mkdir,copyFile,readFile,readdir,writeFile,cp,access,rm} from 'node:fs/promises'
 
 const original=process.argv.includes('--original')
 // The site has one look, Box. Stadium, the look it had before, is kept for us in looks/stadium and is not published:
@@ -306,6 +306,14 @@ if(boxPage)for(const name of ['studio.css','paint.css','box.css']){
  made+=css.slice(at)
  if(/(?<![\w.#-])(html|body)[^\s,{>]*:has\(/.test(made))throw Error('A page-wide :has() was left in '+name)
  await writeFile(file,made)
+}
+// What api/share.mjs needs to name a shared Bey, and which Beys have an image of their own (ui/share). Every blade has one.
+if(boxPage){
+ await cp('ui/share',output+'/ui/share',{recursive:true,filter:f=>!f.endsWith('.cjs')})
+ const images=new Set((await readdir('ui/share')).filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4)))
+ const base=k=>k.split('_').slice(0,-2).join('_')
+ for(const k of data.ids)if(/^(BD|MB|MtB)_/.test(k)&&!images.has(k))console.warn('No share image for '+k+' (see ui/share/draw.cjs)')
+ await writeFile(output+'/ui/share/index.json',JSON.stringify({names:Object.fromEntries(data.ids.map(k=>[k,data.editionNames?.[k]||data.names[base(k)]])),shorts:Object.fromEntries(data.ids.map(k=>[k,base(k).split('_')[1]])),whole:[...images].filter(f=>f.includes('.'))}))
 }
 const site=boxPage||page
 // The handover must reach the page whole: the replacements above could land inside it.

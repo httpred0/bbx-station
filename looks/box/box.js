@@ -815,14 +815,18 @@ ${slot}
  }}
  new MutationObserver(cards).observe(get('savedList'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-url']});cards()
 
- // The intro is the shipping carton the Bey arrives in, seen from above: two flaps of board meet at a seam closed with
- // clear tape, printed in one ink like the real cartons. When the app is ready the tape is slit along the seam and the
- // flaps swing open towards you. It sits under the app's own intro layer, which it ends as soon as the Bey is ready.
- const intro=get('intro')
- if(intro?.isConnected&&intro.style.pointerEvents!=='none'){
  // STATION is drawn, not set: wide letters, each made of two lanes of one track that bend through it side by side.
  // Cap height 100, leaned 19 degrees. `k` is a lane's distance from the middle of the stroke, so both keep their width in the bends.
- const word=document.querySelector('header .logo em')
+ // BBX is drawn to match, but whole: the same cap height, stroke and lean, with no slit, in solid ink.
+ const word=document.querySelector('header .logo em'),name3=document.querySelector('header .logo b')
+ const leaned=(wide,lean,style,d)=>`<svg viewBox="-1 0 ${wide} 100" aria-hidden="true" style="display:inline-block;width:${(wide*.00686).toFixed(3)}em;height:.686em;margin:0;vertical-align:baseline;overflow:visible"><g transform="matrix(1 0 -.344 1 ${lean} 0)" style="${style}">${d}</g></svg>`
+ if(name3&&!name3.querySelector('svg')){
+  const eye=(x,y,h)=>`M${x+28.5} ${y}V${y+h}H${x+57-h/2}a${h/2} ${h/2} 0 0 0 0 ${-h}Z`
+  const B=x=>`M${x} 0H${x+56}A26.5 26.5 0 0 1 ${(x+71.5).toFixed(1)} 48.0A27.5 27.5 0 0 1 ${x+59} 100H${x}Z`+eye(x,22,17)+eye(x,60.5,17.5)
+  const X=x=>`M${x} 0H${x+35}L${x+48} 21.7L${x+61} 0H${x+96}L${x+65.5} 50L${x+96} 100H${x+61}L${x+48} 78.3L${x+35} 100H${x}L${x+30.5} 50Z`
+  name3.setAttribute('role','img');name3.setAttribute('aria-label','BBX')
+  name3.innerHTML=leaned(287+34.4,34.4,'fill:currentColor;stroke:none;fill-rule:evenodd',`<path d="${B(0)+B(96)+X(189)}"/>`)
+ }
  if(word&&!word.querySelector('svg')){
   const lane=11,slit=6.5,off=(lane+slit)/2,h=lane+slit/2,r=(100-2*h)/4,path=d=>`<path d="${d}"/>`,both=f=>path(f(off))+path(f(-off))
   const arc=(q,turn,x,y)=>`A${q} ${q} 0 0 ${turn} ${x} ${y}`,second=lane*1.5+slit
@@ -839,8 +843,14 @@ ${slot}
   let x=0,drawn='';[...'STATION'].forEach((c,i)=>{const [w,d]=letters[c](x);drawn+=d;x+=w+room[i]})
   const wide=x+lean+2
   word.setAttribute('role','img');word.setAttribute('aria-label','Station')
-  word.innerHTML=`<svg viewBox="-1 0 ${wide} 100" aria-hidden="true" style="display:inline-block;width:${(wide*.00686).toFixed(3)}em;height:.686em;margin:0;vertical-align:baseline;overflow:visible"><g transform="matrix(1 0 -.344 1 ${lean} 0)" style="fill:none;stroke:currentColor;stroke-width:${lane};stroke-linecap:butt;stroke-linejoin:miter">${drawn}</g></svg>`
+  word.innerHTML=leaned(wide,lean,`fill:none;stroke:currentColor;stroke-width:${lane};stroke-linecap:butt;stroke-linejoin:miter`,drawn)
  }
+
+ // The intro is the shipping carton the Bey arrives in, seen from above: two flaps of board meet at a seam closed with
+ // clear tape, printed in one ink like the real cartons. When the app is ready the tape is slit along the seam and the
+ // flaps swing open towards you. It sits under the app's own intro layer, which it ends as soon as the Bey is ready.
+ const intro=get('intro')
+ if(intro?.isConnected&&intro.style.pointerEvents!=='none'){
   const emblem=intro.querySelector('.introMark')?.innerHTML||'',mark=(l=>{if(!l)return '';const c=l.cloneNode(true);c.querySelectorAll('#beyCharm,.charmRule').forEach(e=>e.remove());return c.innerHTML})(document.querySelector('header .logo')),status=get('bootMessage')
   // Both flaps carry the whole face and show their own half of it, so the print and the tape part exactly at the seam.
   const side=`<div class="face"><div class="art"><div class="print">
