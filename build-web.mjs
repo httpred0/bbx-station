@@ -269,7 +269,7 @@ const previewTags=`
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BBX Station: Aero Pegasus 3-70A in the 3D viewer">
+<meta property="og:image:alt" content="BBX Station: Aero Pegasus up close, over the red band and the streaks of the box">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BBX Station">
 <meta name="twitter:description" content="${description}">
