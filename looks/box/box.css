@@ -3,8 +3,8 @@
    layer and hold the layout, so any rule here wins. */
 :root{
  --tan:.268; /* every diagonal runs at 15 degrees */
- /* Card stock: the sheet, the same sheet in shade, and the printed face of the box. The grain is barely there: on the
-    printed face and the sheet beside it, never on the glossy pieces, and any stronger the white looks dirty. */
+ /* Card stock: the sheet, the same sheet in shade, and the printed face of the box. The grain is barely there:
+    any stronger and the white looks dirty. */
  --grain:url(grain.webp);
  --paper:#fdfdfc;--paper2:#eceef1;--print:#f3f4f7;
  /* The stock is laminated, as the box is. A coated piece has no tooth: its tone cools a little towards the foot (--board),
@@ -91,7 +91,7 @@ html[data-theme=dark][data-line=UX]{--text:#ff9a3c}
 html[data-theme=dark][data-line=CX]{--text:#ff6bb5}
 
 body,button,input,textarea,select{font-family:Archivo,'Segoe UI',sans-serif}
-body{background:var(--grain) var(--print);letter-spacing:0}
+body{background:var(--print);letter-spacing:0}
 body:before,body.expanded:before,main:before,main:after,#scene:before,#scene:after{display:none!important}
 ::selection{background:var(--ink);color:var(--paper)}
 
@@ -100,7 +100,14 @@ body:before,body.expanded:before,main:before,main:after,#scene:before,#scene:aft
  --w:calc(100vw - var(--side) - 22px);--cx:calc(var(--w)/2);--bt:clamp(84px,calc(var(--w)*.121),124px);background:var(--print)}
 .expanded .box{--w:100vw}
 .box>i{position:absolute;inset:0}
-.box .face{background:var(--grain) var(--print)}
+.box .face{background:var(--print)}
+/* The paper lies over everything printed on the box: the face, the streaks, the band, the line's logo and, as thin ink, the
+   name. Never over the Bey nor the glossy pieces: the box is paper, the interface laminated card, the Bey plastic and metal.
+   Appearance > Paper texture turns it off (box.js). */
+.box .film{background:var(--grain) 0 0/213px}
+.caption .modelName{mask:url(grain-ink.webp) 0 0/213px;mask-clip:no-clip}
+html[data-paper=off] .box .film{display:none}
+html[data-paper=off] .caption .modelName{mask:none}
 /* ---- The lamp ----
    The gloss does not stand still and does not wait for the pointer: a lamp sways slowly over the desk, and its glare
    drifts across the face of the box, the sheet and the part cards. Each glare is a layer of its own that only slides,
@@ -181,7 +188,7 @@ html[data-theme=dark] #loadout button.on{background-color:#e3e6eb;color:#16191e}
 .strokes .k7{fill:color-mix(in srgb,var(--brush) 76%,var(--brush3))}.strokes .k8{fill:color-mix(in srgb,var(--brush) 90%,var(--brush3))}.strokes .k9{fill:url(#ink-bladeTint);opacity:.75}
 .strokes .k10{fill:var(--print)}.strokes .k11{fill:var(--brush3)}.strokes .k12{fill:url(#ink-bladeDeep)}
 /* The top of the box is the same sheet left unprinted. The speed field never reaches it; the band is tucked under it. */
-.box .flap{bottom:auto;height:var(--y0,200px);background:var(--grain) var(--print)}
+.box .flap{bottom:auto;height:var(--y0,200px);background:var(--print)}
 
 /* The code band, set out as on the box: the product code, then the name over the build. */
 .band{position:absolute;left:-40px;width:190vw;height:var(--bt);transform-origin:0 100%;rotate:-15deg;background:var(--band);color:#fff;white-space:nowrap;transition:background-color .45s,color .45s;
@@ -225,8 +232,8 @@ html[data-theme=dark] .hole stop{stop-color:#000}
 @media(min-width:801px){
  body:not(.expanded) .boxArt{mask-image:linear-gradient(90deg,#000 var(--ax, var(--w)),transparent calc(var(--ax, var(--w)) + var(--aw,var(--side))))}
  .box .cast i{opacity:.6}
- body aside{background:var(--grain),linear-gradient(180deg,#fcfcfdd9,#eaedf2d9)}
- html[data-theme=dark] body aside{background:var(--grain),linear-gradient(180deg,#252932d9,#181b22d9)}
+ body aside{background:linear-gradient(180deg,#fcfcfdd9,#eaedf2d9)}
+ html[data-theme=dark] body aside{background:linear-gradient(180deg,#252932d9,#181b22d9)}
  /* The shadow leaves and returns with its sheet when the stage is expanded: the same move in the same time. */
  .box .cast{transition:transform .38s var(--ease),opacity .35s}
  .expanded .box .cast{opacity:0;transform:translateX(50px);transition:transform .38s var(--ease),opacity .35s,visibility 0s .38s}
@@ -1300,13 +1307,13 @@ dialog button[aria-label="Close"] svg{width:18px;height:18px}
 
 #lightPanel .soundRow{gap:5px;white-space:nowrap}
 #lightPanel .musicRow{white-space:nowrap}
-#soundChoice{display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;width:var(--ctl);height:28px;flex:none;border-radius:3px;overflow:hidden;background:var(--well);box-shadow:var(--sink)}
-#soundChoice:before{content:'';position:absolute;inset:0 50% 0 0;background:var(--ink);z-index:-1;transition:transform .2s var(--mo-ease)}
-#soundChoice[data-on=true]:before{transform:translateX(100%)}
-#lightPanel #soundChoice button{display:grid;place-items:center;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:3px;background:none;box-shadow:none;color:var(--ink);font:700 12px/1 Archivo,sans-serif;transition:color .18s}
-#lightPanel #soundChoice button[aria-pressed=true]{color:var(--paper)}
-@media(pointer:coarse){#lightPanel .soundRow{height:48px}#soundChoice{height:40px}}
-@media(prefers-reduced-motion:reduce){#soundChoice:before{transition:none}}
+:is(#soundChoice,#paperChoice){display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;width:var(--ctl);height:28px;flex:none;border-radius:3px;overflow:hidden;background:var(--well);box-shadow:var(--sink)}
+:is(#soundChoice,#paperChoice):before{content:'';position:absolute;inset:0 50% 0 0;background:var(--ink);z-index:-1;transition:transform .2s var(--mo-ease)}
+:is(#soundChoice,#paperChoice):is([data-on=true],[data-on=on]):before{transform:translateX(100%)}
+#lightPanel :is(#soundChoice,#paperChoice) button{display:grid;place-items:center;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:3px;background:none;box-shadow:none;color:var(--ink);font:700 12px/1 Archivo,sans-serif;transition:color .18s}
+#lightPanel :is(#soundChoice,#paperChoice) button[aria-pressed=true]{color:var(--paper)}
+@media(pointer:coarse){#lightPanel .soundRow{height:48px}:is(#soundChoice,#paperChoice){height:40px}}
+@media(prefers-reduced-motion:reduce){:is(#soundChoice,#paperChoice):before{transition:none}}
 
 /* ==== Touch (begin) ======================================================================================================
    Weight under the hand, timed to the sounds. A control gives a little under the press (80 ms), comes back a touch past

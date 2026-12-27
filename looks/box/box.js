@@ -366,10 +366,26 @@
 <div class="band"><div class="bandIn"><b class="code"></b><div class="bandName"><span></span><strong></strong></div></div></div>
 </div><div class="lineLogo"><b></b><span lang="ja"></span></div>
 <i class="flap"></i>
+<i class="film"></i>
 <i class="tooth"><b></b><b></b></i>
 ${slot}
 <div class="cast"><i></i></div>`)
  document.body.prepend(box)
+ // The paper over the print can be put away, under Theme in Appearance.
+ const paperRow=el('div','themeRow soundRow paperRow','Paper texture<div id="paperChoice" role="group" aria-label="Paper texture"><button type="button">Off</button><button type="button">On</button></div>')
+ const paperChoice=paperRow.querySelector('#paperChoice')
+ paperRow.removeAttribute('aria-hidden')
+ const paper=on=>{
+  document.documentElement.dataset.paper=paperChoice.dataset.on=on?'on':'off'
+  Array.from(paperChoice.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===on)))
+ }
+ try{paper(localStorage.getItem('bbx.paper')!=='off')}catch{paper(true)}
+ paperChoice.onclick=e=>{
+  const button=e.target.closest('button');if(!button)return
+  const on=button===paperChoice.lastElementChild;paper(on)
+  try{localStorage.setItem('bbx.paper',on?'on':'off')}catch{}
+ }
+ document.querySelector('#lightPanel .themeRow')?.after(paperRow)
  const band=box.querySelector('.band'),code=band.querySelector('.code'),bandName=band.querySelector('.bandName')
  const logo=box.querySelector('.lineLogo'),note=get('note'),loadout=get('loadout'),cast=box.querySelector('.cast')
 

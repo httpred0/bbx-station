@@ -67,7 +67,7 @@
   Array.from(choice.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===enabled)))
  }
  sync()
- document.querySelector('#lightPanel .themeRow')?.after(row)
+ ;(document.querySelector('#lightPanel .paperRow')||document.querySelector('#lightPanel .themeRow'))?.after(row)
  choice.onclick=e=>{
   const button=e.target.closest('button')
   if(!button)return
@@ -275,7 +275,7 @@
   else if(is('#beyCharm'))play('launch')
   else if(is('#list [data-format="3D"],.savedBey>button:first-child'))play('select')
   else if(is('#browseBeys,#collection,#inventoryTab,.openDeck'))play('tab')
-  else if(is('.series button,#typeChoices button,.invTabs button,.invTypes button,#theme'))play('tick')
+  else if(is('.series button,#typeChoices button,.invTabs button,.invTypes button,#theme,#paperChoice button'))play('tick')
   else if(is('[aria-label^="Zoom"],[aria-label="Reset zoom"]'))play('nudge')
   else if(is('#focusMode'))play(document.body.classList.contains('expanded')?'panelOut':'panelIn')
   else if(is('#list [data-group],#loadout button:not(#stickerCard),#adjust,#typeToggle,#paintToggle,#solo,#sheetHandle'))play(is('.on,[aria-expanded="true"],[aria-pressed="true"]')?'panelOut':'panelIn')
