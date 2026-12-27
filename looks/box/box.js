@@ -458,6 +458,9 @@ ${slot}
   fly()
  }
 
+ // On a phone the gallery runs on under the navigation; this veil fades it out there (the rule is in box.css).
+ const veil=document.createElement('i');veil.className='footFade';veil.setAttribute('aria-hidden','true');document.querySelector('aside').append(veil)
+
  // A list that has moved wears the shadow of the head it runs under (the rule is in box.css).
  document.addEventListener('scroll',e=>{
   const list=e.target

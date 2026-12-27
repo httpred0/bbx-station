@@ -317,7 +317,13 @@ handleSheet.onpointermove=e=>{
  sheetClasses.add('draggingPanel')
  document.body.style.setProperty('--sheetHeight',movingPanel.style.height)
 }
+// A sheet pulled down leaves from where the finger let go of it.
+function sendSheetOff(height){
+ if(height){movingPanel.style.height=height;setTimeout(()=>{if(!sheetClasses.contains('draggingPanel'))movingPanel.style.removeProperty('height')},460)}
+ closeMobileSheet()
+}
 handleSheet.onpointerup=e=>{
+ const let_go=movingPanel.style.height
  stopSheetDrag()
  if(sheetOrigin===null)return
  const delta=e.clientY-sheetOrigin
@@ -327,7 +333,7 @@ handleSheet.onpointerup=e=>{
  if(Math.abs(delta)<14||Math.abs(delta)<32&&Math.abs(delta)/(e.timeStamp-movingPanel.dataset.startTime)<.35)return
  document.activeElement?.blur()
  const level=sheetClasses.contains('sheetMini')?0:sheetClasses.contains('sheetTall')?2:1
- if(!level&&delta>0)closeMobileSheet()
+ if(level<2&&delta>0)sendSheetOff(let_go)
  else sheetSnap(Math.min(2,Math.max(0,level-Math.sign(delta))))
 }
 handleSheet.onpointercancel=()=>{sheetOrigin=null;stopSheetDrag()}
@@ -542,6 +548,18 @@ document.getElementById('browseBeys').onclick=()=>{
  panelOpen(false,true)
 }
 document.getElementById('sheetDone').onclick=closeMobileSheet
+// A tap (not a drag, which turns the Bey) on the page over the Library, the Collection or the Inventory closes it. While a
+// part is being chosen the tap belongs to the Bey: it says which part to change.
+let tapOver=null
+document.addEventListener('pointerdown',e=>{
+ const free=mobileLayout.matches&&e.isPrimary&&sheetClasses.contains('browsing')&&!['deckMode','pickingPart'].some(c=>sheetClasses.contains(c))
+ tapOver=free&&e.target.closest('main')&&!e.target.closest('button,a,input,dialog,aside')&&e.clientY<movingPanel.getBoundingClientRect().top?{x:e.clientX,y:e.clientY,time:e.timeStamp}:null
+},true)
+document.addEventListener('pointerup',e=>{
+ const from=tapOver;tapOver=null
+ if(!from||Math.hypot(e.clientX-from.x,e.clientY-from.y)>9||e.timeStamp-from.time>450)return
+ setTimeout(()=>{if(sheetClasses.contains('browsing')&&!sheetClasses.contains('pickingPart'))closeMobileSheet()})
+},true)
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mobileLayout.matches&&!document.querySelector('dialog[open]')){
   mobileTools(false);closeMobileSheet()

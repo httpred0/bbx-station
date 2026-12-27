@@ -523,6 +523,19 @@ window.workspace=(()=>{
  document.addEventListener('close',e=>{
   if(e.target instanceof HTMLDialogElement)e.target.querySelector('.sheetGrip')?.remove()
  },true)
+ // On a phone a sheet has no cross: it is pulled down, or closed by a tap on the page over it (both the press and the
+ // release have to be there, so a finger that slides off the sheet does not close it).
+ const over=e=>{
+  const d=e.target
+  return mobileLayout.matches&&d instanceof HTMLDialogElement&&d.open&&e.clientY<d.getBoundingClientRect().top?d:null
+ }
+ let pressedOver=null
+ document.addEventListener('pointerdown',e=>{pressedOver=over(e)},true)
+ document.addEventListener('click',e=>{
+  const d=over(e)
+  if(d&&d===pressedOver)setTimeout(()=>{if(d.open)d.close()})
+  pressedOver=null
+ },true)
  return {shopping,recentParts,record,hover,get previewPart(){return preview?previewPart:null},get preview(){if(preview&&!previewOwner?.isConnected)preview=null;return preview},
  remember(){context={q:search.value,top:list.scrollTop,variantGroup,line}},
  back(){

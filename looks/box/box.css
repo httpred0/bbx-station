@@ -446,10 +446,12 @@ dialog.compareSheet input[type=search]{align-self:center}
    on it that the foot does (box.js marks a list that has moved). On the desktop the list reaches both edges of the sheet,
    so the shadow does too. */
 @media(min-width:801px){aside>#list{margin-inline:-16px;padding-inline:20px}}
-:is(#list,#savedList,.invList):before{content:'';display:block;position:sticky;top:0;z-index:2;height:12px;margin:-3px -20px -9px;pointer-events:none;opacity:0;transition:opacity .25s;
+:is(#list,#savedList,.invList):before{content:'';display:block;position:sticky;top:-3px;z-index:2;height:12px;margin:-3px -20px -9px;pointer-events:none;opacity:0;transition:opacity .25s;
  background:linear-gradient(to bottom,#14171d24,#14171d0a 55%,#0000)}
-#savedList:before{margin:-12px -15px 0}
-#inventoryPanel .invList:before{margin:0 0 -12px}
+/* (A sticky piece stops at its list's padding, not at its edge: top takes that padding back, or a strip of the list shows
+   over the shadow.) */
+#savedList:before{top:-12px;margin:-12px -15px 0}
+#inventoryPanel .invList:before{top:0;margin:0 0 -12px}
 html[data-theme=dark] :is(#list,#savedList,.invList):before{background:linear-gradient(to bottom,#000000b3,#00000033 55%,#0000)}
 :is(#list,#savedList,.invList)[data-scrolled]:before{opacity:1}
 /* The foot of the sheet lies over the list and throws a soft shadow on it. */
@@ -1649,39 +1651,47 @@ dialog.lookSheet #lightPanel :is(#settingsEntry,#settingsEntry+button){min-heigh
 @media(min-width:801px){#savedPanel .savedTools input{height:36px}}
 input:placeholder-shown{text-overflow:ellipsis}
 
+.footFade{display:none}
 /* ==== Phone: the page is arranged for a thumb ====
    The name and the Bey stand on top. Under them, from the thumb up: three named views, the parts, and five actions.
    Beys are chosen from a gallery, and one tap puts a Bey on the stage. A part is chosen from a rail that slides under the
    Bey, which stays large, so each change is seen as it is made. */
 @media(max-width:800px) and (orientation:portrait),(max-width:599px){
  /* ---- The three views ---- */
- body{--nav:54px;--tileLit:#ffffffd9}
- html[data-theme=dark] body{--tileLit:#ffffff14}
- body:not(.expanded,.painting,.deckMode),body.browsing:not(.expanded,.painting,.deckMode){--foot:calc(var(--nav) - 2px)}
+ /* The foot of the page is three rows (the actions, the parts, the views), all --between apart and as wide as each other.
+    The views are a dark plate of the strip's own cut that floats over the page and over the sheets; --navTop is its upper edge. */
+ body{--nav:54px;--navUp:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));--navTop:calc(var(--navUp) + var(--nav));--between:22px;--tileLit:#ffffffd9;--plate:linear-gradient(#262a33,#101217);--plateLit:#ffffff1f;--onPlate:#f4f5f6;--offPlate:#b4bac4}
+ html[data-theme=dark] body{--tileLit:#ffffff14;--plate:linear-gradient(#434a58,#2e343f);--plateLit:#ffffff1a}
+ body:not(.expanded,.painting,.deckMode),body.browsing:not(.expanded,.painting,.deckMode){--foot:calc(var(--navTop) + var(--between) - 9px - var(--base,8px))}
+ html body:not(.expanded,.deckMode) main:has(#loadout button:nth-child(n)){--rack:calc(var(--cardH) + var(--between))}
  body header{z-index:auto}
- body header .panelSwitch:has(#inventoryTab){position:fixed;z-index:8;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:0;box-sizing:border-box;
-  height:calc(var(--nav) + var(--base,8px) - 4px);margin:0;padding:4px max(12px,env(safe-area-inset-right,0px)) calc(var(--base,8px) - 4px) max(12px,env(safe-area-inset-left,0px));background:var(--coat);box-shadow:0 -1px 0 var(--hair),0 -3px 8px #14171d14}
- body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){flex-direction:column;gap:5px;align-self:stretch;width:auto;height:auto;color:var(--muted)}
+ body header .panelSwitch:has(#inventoryTab){position:fixed;z-index:8;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--navUp);display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:0;box-sizing:border-box;height:var(--nav);margin:0;padding:0;isolation:isolate;filter:drop-shadow(0 1px 1px #0c0d1040) drop-shadow(0 6px 9px #14171d3d)}
+ body header .panelSwitch:has(#inventoryTab)::before{content:'';display:block;position:absolute;inset:0;width:auto;height:auto;translate:none;z-index:-1;border:0;opacity:1;clip-path:var(--slip);background:linear-gradient(104deg,#fff0 26%,var(--plateLit) 47%,var(--plateLit) 51%,#fff0 72%),linear-gradient(#ffffff30,#fff0 1.5px),var(--plate)}
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){flex-direction:column;gap:5px;align-self:stretch;width:auto;height:auto}
  body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>span:not(.mobileStock){display:block;position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:700 11px/1 Archivo,sans-serif;letter-spacing:0;color:inherit;z-index:1}
  body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>svg{z-index:1}
- body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab):before{inset:0 6px}
- /* A view is inked only while its sheet is open. On the page itself none is. */
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab):before{inset:5px;background:#fdfdfc;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+ /* A view has the light plate only while its sheet is open. On the page itself none has. */
  body:not(.browsing) header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab):before{opacity:0}
- body header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab),body:not(.browsing) header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){color:var(--ink)}
- body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab){color:var(--paper)}
- #inventoryTab .mobileStock{right:auto;left:calc(50% + 7px);top:1px;z-index:2;box-shadow:0 0 0 2px var(--paper)}
- #inventoryTab .mobileStock[data-count=""]{right:auto;left:calc(50% + 9px);top:4px}
+ body header .panelSwitch:has(#inventoryTab) button[aria-pressed]:is(#collection,#browseBeys,#inventoryTab){color:var(--onPlate)}
+ body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=false]:is(#collection,#browseBeys,#inventoryTab){color:var(--offPlate)}
+ body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab){color:#0c0d10}
+ #inventoryTab .mobileStock{right:auto;left:calc(50% + 7px);top:3px;z-index:2;box-shadow:0 0 0 2px #1b1e25}
+ #inventoryTab .mobileStock[data-count=""]{right:auto;left:calc(50% + 9px);top:6px}
  /* It steps aside while something has the whole screen, and while a part is being chosen. */
  body:is(.expanded,.painting,.deckMode) header .panelSwitch:has(#inventoryTab),body:has(#search:focus) header .panelSwitch:has(#inventoryTab){display:none}
  body.browsing.pickingPart:has(#savedPanel[hidden]) header .panelSwitch:has(#inventoryTab){display:none}
  /* The sheets end above it. */
- body:not(.expanded,.deckMode):not(.pickingPart):not(:has(#search:focus)) aside{padding-bottom:calc(var(--nav) + var(--base,8px) + 4px)}
- body:not(.deckMode) aside #savedPanel{padding-bottom:calc(var(--nav) + var(--base,8px) + 2px)}
- html body.browsing.sheetMini:not(.deckMode):not(.pickingPart){--sheet:calc(46px + var(--nav) + var(--base,8px));--sheetHeight:calc(46px + var(--nav) + var(--base,8px));--miniSheet:calc(46px + var(--nav) + var(--base,8px))}
+ body:not(.expanded,.deckMode):not(.pickingPart):not(:has(#search:focus)) aside{padding-bottom:calc(var(--navTop) + 14px)}
+ body:not(.deckMode) aside #savedPanel{padding-bottom:calc(var(--navTop) + 14px)}
+ /* The gallery runs on under the plate, to the foot of the screen. */
+ body:not(.expanded,.deckMode,.pickingPart):not(:has(#search:focus)) aside:has(>#savedPanel[hidden]):not(:has(#back:not([hidden]))){padding-bottom:0}
+ body:not(.expanded,.deckMode,.pickingPart):not(:has(#search:focus)) aside:not(:has(#back:not([hidden])))>#list{padding-bottom:calc(var(--navTop) + 16px)}
+ html body.browsing.sheetMini:not(.deckMode):not(.pickingPart){--sheet:calc(50px + var(--navTop));--sheetHeight:calc(50px + var(--navTop));--miniSheet:calc(50px + var(--navTop))}
  body:not(.sheetMini,.sheetTall,.deckMode):not(.pickingPart):not(:has(#search:focus)):not(:has(aside #typeOptions:not([hidden]))){--sheet:75%;--sheetHeight:75dvh}
 
  /* ---- The top row is the brand's alone: the mark, the box's hang slot and the seal ---- */
- body header .logo{flex:1;width:100%;display:flex;align-items:center}
+ body header .logo{flex:1;width:100%;display:flex;align-items:center;box-sizing:border-box;padding-inline:4px}
  header .logo .charmRule{display:none}
  header .logo #beyCharm{margin-left:auto}
 
@@ -1696,13 +1706,14 @@ input:placeholder-shown{text-overflow:ellipsis}
  body .viewerActions:has(#paintToggle){grid-template-columns:repeat(5,minmax(0,1fr))}
  body .viewerActions>:is(#exportPNG,#mobileView){display:none}
  body .viewerActions #paintToggle{order:1}body .viewerActions #explodeBtn{order:2}body .viewerActions #spinBtn{order:3}body .viewerActions #saveBuild{order:4}body .viewerActions #moreTools{order:6}
+ body .viewerActions #moreTools svg{margin-block:-1.5px}
  body.cameraOpen .viewerActions #mobileView{display:flex;order:6}
  body.cameraOpen .viewerActions #moreTools{display:none}
  dialog.workMenu .workRow[title="Export"]{display:flex}
 
  /* ---- The gallery of Beys ---- */
  body:not(.deckMode) #list{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px;padding-top:4px}
- body:not(.deckMode) #list:before{grid-column:1/-1;margin-bottom:-17px}
+ body:not(.deckMode) #list:before{grid-column:1/-1;top:-4px;margin-inline:-16px;margin-bottom:-17px}
  #list>:is(.clearResults,.recentStrip){grid-column:1/-1}
  body:not(.deckMode) #list>button[data-k],html[data-theme] body:not(.deckMode) #list>button[data-k].on{position:relative;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:center;align-content:stretch;gap:4px;box-sizing:border-box;height:126px;min-height:0;margin:0;padding:8px 8px 10px;border:0;
   background:linear-gradient(170deg,var(--tileLit),#fff0 58%),var(--well);box-shadow:none;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);text-align:center;transition:background-color .16s ease}
@@ -1712,6 +1723,9 @@ input:placeholder-shown{text-overflow:ellipsis}
  body:not(.deckMode) #list>button[data-k]>b{grid-area:2/1;align-self:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;translate:none;font:800 13px/1.15 Archivo,sans-serif}
  body:not(.deckMode) #list>button[data-k]>span:not(.versions){grid-area:3/1;max-width:100%;translate:none;font:600 11.5px/1.15 Archivo,sans-serif}
  #list button[data-format="3D"] span:before{content:none}
+ /* A Bey there is only a photo of says so in the corner, clear of its name and parts. */
+ body:not(.deckMode) #list>button[data-format="Photo"]>span:not(.versions):before{position:absolute;top:7px;left:11px;z-index:1;font-size:9px;padding:3px 4px;background:var(--paper);color:var(--muted);box-shadow:0 0 0 1px var(--outline)}
+ body:not(.deckMode) #list>button[data-format="Photo"]>img{scale:.86;translate:0 7px}
  body:not(.deckMode) #list>button[data-k]>svg{display:none}
  html[data-theme] body:not(.deckMode) #list>button[data-k].on{background:linear-gradient(170deg,#ffffff1c,#fff0 60%),var(--ink)}
  html[data-theme=dark] body:not(.deckMode) #list>button[data-k].on{background:linear-gradient(170deg,#fff,#fff0 60%),var(--ink)}
@@ -1727,22 +1741,27 @@ input:placeholder-shown{text-overflow:ellipsis}
  body.browsing:not(.deckMode) .box .flap{height:calc(var(--y0,64px) + 26px);-webkit-mask-image:linear-gradient(#000 38%,transparent);mask-image:linear-gradient(#000 38%,transparent)}
  /* The sheet closes with a cross, like Collection and Inventory. */
  aside:not(:has(#back:not([hidden]))) #typeToggle span{display:inline}
- /* The search row is one row in all three sheets: the field and the button beside it are 40px high, 8px apart; the cross
-    stands 14px from the button and its drawing ends on the sheet's margin, over the end of the tabs. */
- aside:not(:has(#back:not([hidden]))){--besideSearch:calc(var(--filterW,84px) + 32px)}
- body:not(.pickingPart) aside>.library{right:16px;gap:6px}
- body:not(.pickingPart,.deckMode) aside #typeToggle{height:40px;min-height:40px;box-sizing:border-box}
+ /* The search row is one row in all three sheets: the field and the button beside it are 40px high and 8px apart, and the
+    row ends on the sheet's margin, over the end of the tabs. */
+ body:not(.deckMode) aside:not(:has(#back:not([hidden]))){--besideSearch:var(--filterW,84px)}
+ body:not(.pickingPart,.deckMode) aside>.library{gap:0;padding-right:0}
+ body:not(.pickingPart,.deckMode) aside:not(:has(#back:not([hidden])))>.library{right:16px}
+ body:not(.pickingPart,.deckMode) aside #typeToggle{height:40px;min-height:40px;box-sizing:border-box;margin:0}
  body:not(.pickingPart,.deckMode) aside #typeToggle:after{inset:-3.5px -3px}
- body:not(.pickingPart) aside #sheetDone{width:16px;min-width:16px;margin-left:8px;padding:0;font-size:0}
- body:not(.pickingPart) aside #sheetDone:after{inset:-5px -16px -5px -13px}
- body:not(.pickingPart) aside #sheetDone:before{content:'';flex:none;width:16px;height:16px;background:var(--muted);-webkit-mask:var(--riseX) center/22px no-repeat;mask:var(--riseX) center/22px no-repeat}
  body:not(.pickingPart,.deckMode) aside:not(:has(#back:not([hidden])))>.find{height:40px;margin-top:16px}
- #savedPanel>.library,#inventoryPanel>.library{right:2px}
- #inventoryPanel>.library>button svg{width:22px;height:22px;flex:none}
- #savedPanel>.library>button:before{width:16px;height:16px;-webkit-mask:var(--riseX) center/22px no-repeat;mask:var(--riseX) center/22px no-repeat}
- #savedPanel>.savedTools:not([hidden]){margin-right:30px;margin-top:16px}
+ #savedPanel>.savedTools:not([hidden]){margin-right:0;margin-top:16px}
  #savedPanel .savedTools input,.savedTools button{height:40px;min-height:40px;box-sizing:border-box}
- #inventoryPanel>input[type=search]{width:calc(100% - 30px);height:40px;margin-top:16px}
+ #inventoryPanel>input[type=search]{width:100%;height:40px;margin-top:16px}
+
+ /* A sheet has no cross. It is pulled down, or closed by a tap on the page over it (and a view, by its own tab). The button
+    stays for a keyboard and a screen reader, and shows itself when a keyboard reaches it. */
+ body:not(.pickingPart,.deckMode) aside #sheetDone:not(:focus-visible),#closeCollection:not(:focus-visible),#inventoryPanel>.library>button:not(:focus-visible),dialog :is(button[aria-label=Close],.invClose):not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)!important;pointer-events:none}
+ aside:has(#savedPanel:not([hidden])) #sheetHandle{width:100%}
+
+ /* What runs on under the plate fades into the board before it reaches the screen's edge. */
+ .footFade{display:none;position:absolute;inset:auto 0 0;height:calc(var(--navTop) + 14px);z-index:2;pointer-events:none;background:linear-gradient(to bottom,#0000,var(--under) 82%)}
+ body:not(.expanded,.deckMode,.pickingPart,.sheetMini):not(:has(#search:focus)) aside:has(>#savedPanel[hidden]):not(:has(#back:not([hidden])))>.footFade{display:block}
+ body{--under:#f1f3f6}html[data-theme=dark] body{--under:#1d2027}
 
  /* Nothing may slide the sheet's own content sideways or up inside its frame; only its lists scroll. */
  body aside{overflow:clip}
@@ -1775,6 +1794,6 @@ input:placeholder-shown{text-overflow:ellipsis}
 }
 @media(max-width:379px){body:not(.deckMode) #list>button[data-k]>b{font-size:12px!important;letter-spacing:-.025em}}
 @media(max-height:720px) and (max-width:599px){
- body{--nav:50px}
+ body{--nav:50px;--between:18px;--navUp:max(10px,calc(env(safe-area-inset-bottom,0px) - 8px))}
  body:not(.pickingPart,.deckMode) #list>button[data-k]{height:114px!important}
 }
