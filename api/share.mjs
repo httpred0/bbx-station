@@ -19,7 +19,8 @@ export function describe({kind,beys,query},{names,shorts,whole}){
  const label=parts=>(parts.filter(k=>['BD','LC','MB','MtB'].includes(type(k))).map(k=>names[k]).join(' ')+' '+
   parts.map(k=>type(k)==='RA'?names[k]:['BT','OB','AB'].includes(type(k))?shorts[k]:'').filter(Boolean).join(' ')).replace(/(\d-\d\d) /,'$1').trim()
  const labels=list.map(label),[first]=list,blade=first.find(k=>/^(BD|MB|MtB)_/.test(k))
- const image=whole.includes(first.join('.'))?first.join('.'):blade
+ // A deck shows its first blade without a name: the picture with the name would read as that Bey alone.
+ const image=kind!=='deck'&&whole.includes(first.join('.'))?first.join('.'):blade
  if(!image)return null
  const own=text(query.name,180)
  return kind==='deck'
