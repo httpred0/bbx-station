@@ -41,6 +41,7 @@
  --slip:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
  --panel:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
  --cell:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ --chosenCut:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
  --capTop:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px);
  --capBottom:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
  --fit:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);
@@ -58,6 +59,7 @@
  --sheet:shape(from 26px 0,hline to calc(100% - 4px),curve to 100% 4px with 100% 0,vline to calc(100% - 28px),curve to calc(100% - 2.83px) calc(100% - 21.17px) with 100% calc(100% - 24px),line to calc(100% - 21.17px) calc(100% - 2.83px),curve to calc(100% - 28px) 100% with calc(100% - 24px) 100%,hline to 4px,curve to 0 calc(100% - 4px) with 0 100%,vline to 26px,curve to 2.83px 19.17px with 0 22px,line to 19.17px 2.83px,curve to 26px 0 with 22px 0,close);
  --slip:shape(from 15px 0,hline to calc(100% - 3px),curve to 100% 3px with 100% 0,vline to calc(100% - 15px),curve to calc(100% - 2.12px) calc(100% - 9.88px) with 100% calc(100% - 12px),line to calc(100% - 9.88px) calc(100% - 2.12px),curve to calc(100% - 15px) 100% with calc(100% - 12px) 100%,hline to 3px,curve to 0 calc(100% - 3px) with 0 100%,vline to 15px,curve to 2.12px 9.88px with 0 12px,line to 9.88px 2.12px,curve to 15px 0 with 12px 0,close);
  --panel:shape(from 17px 0,hline to calc(100% - 3px),curve to 100% 3px with 100% 0,vline to calc(100% - 17px),curve to calc(100% - 2.12px) calc(100% - 11.88px) with 100% calc(100% - 14px),line to calc(100% - 11.88px) calc(100% - 2.12px),curve to calc(100% - 17px) 100% with calc(100% - 14px) 100%,hline to 3px,curve to 0 calc(100% - 3px) with 0 100%,vline to 17px,curve to 2.12px 11.88px with 0 14px,line to 11.88px 2.12px,curve to 17px 0 with 14px 0,close);
+ --chosenCut:shape(from 13px 0,hline to calc(100% - 4px),curve to 100% 4px with 100% 0,vline to calc(100% - 13px),curve to calc(100% - 2.83px) calc(100% - 6.17px) with 100% calc(100% - 9px),line to calc(100% - 6.17px) calc(100% - 2.83px),curve to calc(100% - 13px) 100% with calc(100% - 9px) 100%,hline to 4px,curve to 0 calc(100% - 4px) with 0 100%,vline to 13px,curve to 2.83px 6.17px with 0 9px,line to 6.17px 2.83px,curve to 13px 0 with 9px 0,close);
  --cell:shape(from 11.5px 0,hline to calc(100% - 2px),curve to 100% 2px with 100% 0,vline to calc(100% - 11.5px),curve to calc(100% - 1.77px) calc(100% - 7.23px) with 100% calc(100% - 9px),line to calc(100% - 7.23px) calc(100% - 1.77px),curve to calc(100% - 11.5px) 100% with calc(100% - 9px) 100%,hline to 2px,curve to 0 calc(100% - 2px) with 0 100%,vline to 11.5px,curve to 1.77px 7.23px with 0 9px,line to 7.23px 1.77px,curve to 11.5px 0 with 9px 0,close);
  --capTop:shape(from 15px 0,hline to calc(100% - 3px),curve to 100% 3px with 100% 0,vline to 100%,hline to 0,vline to 15px,curve to 2.12px 9.88px with 0 12px,line to 9.88px 2.12px,curve to 15px 0 with 12px 0,close);
  --capBottom:shape(from 0 0,hline to 100%,vline to calc(100% - 15px),curve to calc(100% - 2.12px) calc(100% - 9.88px) with 100% calc(100% - 12px),line to calc(100% - 9.88px) calc(100% - 2.12px),curve to calc(100% - 15px) 100% with calc(100% - 12px) 100%,hline to 3px,curve to 0 calc(100% - 3px) with 0 100%,vline to 0,close);
@@ -1659,24 +1661,24 @@ input:placeholder-shown{text-overflow:ellipsis}
 @media(max-width:800px) and (orientation:portrait),(max-width:599px){
  /* ---- The three views ---- */
  /* The foot of the page is three rows (the actions, the parts, the views), all --between apart and as wide as each other.
-    The views are a dark plate of the strip's own cut that floats over the page and over the sheets; --navTop is its upper edge. */
- body{--nav:54px;--navUp:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));--navTop:calc(var(--navUp) + var(--nav));--between:22px;--tileLit:#ffffffd9;--plate:linear-gradient(#262a33,#101217);--plateLit:#ffffff1f;--onPlate:#f4f5f6;--offPlate:#b4bac4}
- html[data-theme=dark] body{--tileLit:#ffffff14;--plate:linear-gradient(#434a58,#2e343f);--plateLit:#ffffff1a}
+    The views are a plate like the strip, of the same board and cut, that floats over the page and over the sheets; --navTop is its upper edge. */
+ body{--nav:54px;--navUp:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));--navTop:calc(var(--navUp) + var(--nav));--between:22px;--tileLit:#ffffffd9}
+ html[data-theme=dark] body{--tileLit:#ffffff14}
  body:not(.expanded,.painting,.deckMode),body.browsing:not(.expanded,.painting,.deckMode){--foot:calc(var(--navTop) + var(--between) - 9px - var(--base,8px))}
  html body:not(.expanded,.deckMode) main:has(#loadout button:nth-child(n)){--rack:calc(var(--cardH) + var(--between))}
  body header{z-index:auto}
- body header .panelSwitch:has(#inventoryTab){position:fixed;z-index:8;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--navUp);display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:0;box-sizing:border-box;height:var(--nav);margin:0;padding:0;isolation:isolate;filter:drop-shadow(0 1px 1px #0c0d1040) drop-shadow(0 6px 9px #14171d3d)}
- body header .panelSwitch:has(#inventoryTab)::before{content:'';display:block;position:absolute;inset:0;width:auto;height:auto;translate:none;z-index:-1;border:0;opacity:1;clip-path:var(--slip);background:linear-gradient(104deg,#fff0 26%,var(--plateLit) 47%,var(--plateLit) 51%,#fff0 72%),linear-gradient(#ffffff30,#fff0 1.5px),var(--plate)}
+ body header .panelSwitch:has(#inventoryTab){position:fixed;z-index:8;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--navUp);display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:0;box-sizing:border-box;height:var(--nav);margin:0;padding:0;isolation:isolate;filter:var(--cut)}
+ body header .panelSwitch:has(#inventoryTab)::before{content:'';display:block;position:absolute;inset:0;width:auto;height:auto;translate:none;z-index:-1;border:0;opacity:1;clip-path:var(--slip);background:var(--coat)}
  body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){flex-direction:column;gap:5px;align-self:stretch;width:auto;height:auto}
  body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>span:not(.mobileStock){display:block;position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:700 11px/1 Archivo,sans-serif;letter-spacing:0;color:inherit;z-index:1}
  body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>svg{z-index:1}
- body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab):before{inset:5px;background:#fdfdfc;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
- /* A view has the light plate only while its sheet is open. On the page itself none has. */
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab):before{inset:5px;background:var(--ink);clip-path:var(--chosenCut)}
+ /* A view is inked only while its sheet is open. On the page itself none has. */
  body:not(.browsing) header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab):before{opacity:0}
- body header .panelSwitch:has(#inventoryTab) button[aria-pressed]:is(#collection,#browseBeys,#inventoryTab){color:var(--onPlate)}
- body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=false]:is(#collection,#browseBeys,#inventoryTab){color:var(--offPlate)}
- body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab){color:#0c0d10}
- #inventoryTab .mobileStock{right:auto;left:calc(50% + 7px);top:3px;z-index:2;box-shadow:0 0 0 2px #1b1e25}
+ body header .panelSwitch:has(#inventoryTab) button[aria-pressed]:is(#collection,#browseBeys,#inventoryTab){color:var(--ink)}
+ body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=false]:is(#collection,#browseBeys,#inventoryTab){color:var(--muted)}
+ body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab){color:var(--paper)}
+ #inventoryTab .mobileStock{right:auto;left:calc(50% + 7px);top:3px;z-index:2;box-shadow:0 0 0 2px var(--paper)}
  #inventoryTab .mobileStock[data-count=""]{right:auto;left:calc(50% + 9px);top:6px}
  /* It steps aside while something has the whole screen, and while a part is being chosen. */
  body:is(.expanded,.painting,.deckMode) header .panelSwitch:has(#inventoryTab),body:has(#search:focus) header .panelSwitch:has(#inventoryTab){display:none}
@@ -1716,7 +1718,7 @@ input:placeholder-shown{text-overflow:ellipsis}
  body:not(.deckMode) #list:before{grid-column:1/-1;top:-4px;margin-inline:-16px;margin-bottom:-17px}
  #list>:is(.clearResults,.recentStrip){grid-column:1/-1}
  body:not(.deckMode) #list>button[data-k],html[data-theme] body:not(.deckMode) #list>button[data-k].on{position:relative;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:center;align-content:stretch;gap:4px;box-sizing:border-box;height:126px;min-height:0;margin:0;padding:8px 8px 10px;border:0;
-  background:linear-gradient(170deg,var(--tileLit),#fff0 58%),var(--well);box-shadow:none;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);text-align:center;transition:background-color .16s ease}
+  background:linear-gradient(170deg,var(--tileLit),#fff0 58%),var(--well);box-shadow:none;clip-path:var(--chosenCut);text-align:center;transition:background-color .16s ease}
  body:not(.deckMode) #list>button[data-k]:not(.on){contain-intrinsic-size:auto 126px}
  body:not(.deckMode) #list>button[data-k]:before,body:not(.deckMode) #list>button[data-k]:after{display:none!important}
  body:not(.deckMode) #list>button[data-k]>img{grid-area:1/1;width:auto;height:100%;max-width:none;min-height:0;object-fit:contain;margin:0;scale:1.14}
