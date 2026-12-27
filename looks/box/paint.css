@@ -444,7 +444,7 @@ dialog.comboActions button,.productSheet.packPicker section button,.productSheet
 @media(max-width:800px) and (orientation:portrait),(max-width:599px){
  body.browsing #sheetHandle{position:relative;z-index:7}
  body.browsing.sheetTall:not(.deckMode){--sheet:88%;--sheetHeight:88dvh}
- body.browsing.sheetMini aside:not([style*="height:"]){height:46px!important}
+ body.browsing.sheetMini aside:not([style*="height:"]){height:var(--miniSheet,46px)!important}
  body.browsing.sheetMini{--sheet:46px;--sheetHeight:46px}
  body.browsing.sheetMini aside>:not(#sheetHandle){visibility:hidden!important}
  body.painting:has(#paintPanel.tall[data-page]){--paintH:clamp(245px,45dvh,390px)}

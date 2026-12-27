@@ -157,9 +157,12 @@ window.workspace=(()=>{
  adjustBtn.title='Settings and appearance';adjustBtn.setAttribute('aria-label',adjustBtn.title)
  function mobileMenu(){
   const d=retail.details('More',text(current()));d.classList.add('workMenu')
+  row(d,'View',()=>document.getElementById('mobileView').click())
   row(d,'Bey Tools',tools)
   row(d,pressed(explodeBtn)?'Assemble Bey':'Explode parts',()=>explodeBtn.click(),explodeBtn.disabled)
   row(d,'Export',()=>document.getElementById('exportPNG').click())
+  const packs=document.getElementById('productBrowser')
+  if(packs&&!packs.hidden)row(d,'Products',()=>packs.click())
   if(past.length||future.length)row(d,'Edit history',()=>history.click())
   row(d,'Appearance',appearance).classList.add('groupStart')
   row(d,'Settings',()=>settings.click())

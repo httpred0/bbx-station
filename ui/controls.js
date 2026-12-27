@@ -4,6 +4,7 @@ const defaultTheme=document.documentElement.dataset.look?'light':'dark'
 function reveal(){
  const active=list.querySelector('.on')
  if(active)list.scrollTop=Math.max(0,active.offsetTop-list.clientHeight*.35)
+ if(active&&list.scrollWidth>list.clientWidth+4)list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2
 }
 function setTheme(t){
  document.documentElement.dataset.theme=t;theme.setAttribute('aria-checked',t==='dark')
@@ -87,6 +88,7 @@ async function panelOpen(on,fromSwitch=false,startBuild=false,paint=false,enterD
  document.body.classList.toggle('choosingBuild',on)
  if(on)redrawCollection()
  savedPanel.hidden=!overlay
+ document.body.classList.toggle('pickingPart',!overlay&&isPart())
  window.inventory?.display(inventory)
  for(const child of aside.children){
   if(child.id!=='sheetHandle')child.inert=child===savedPanel?!overlay:overlay
@@ -293,6 +295,12 @@ function redrawCollection(){
   if(index%3===2||index===builds.length-1)deckTitle(index-index%3)
  }
 }
+// On a phone the three views stand in a bar at the foot of the page: a second tap on the open one puts its sheet away.
+panelSwitch.addEventListener('click',e=>{
+ const tab=e.target.closest('button')
+ if(!tab||!mobileLayout.matches||tab.getAttribute('aria-pressed')!=='true'||!document.body.classList.contains('browsing')||document.body.classList.contains('sheetMini'))return
+ e.stopImmediatePropagation();e.preventDefault();closeMobileSheet()
+},true)
 collection.onclick=()=>panelOpen(true,true)
 closeCollection.onclick=()=>panelOpen(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))panelOpen(false)})

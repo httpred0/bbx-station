@@ -599,10 +599,10 @@ dialog h2{font:italic 900 21px/1.05 Archivo,sans-serif!important;font-stretch:62
  /* The Bey, the band and the streaks are one group, and the group sits in the middle of the room between the name and
     the strip: the band is raised (--bandUp, set by the layout pass) to cross behind the lower part of the Bey, and the Bey
     goes up a little with it. */
- body:not(.expanded,.browsing,.deckMode,.cameraOpen) #scene{bottom:calc(var(--rack) + var(--bar) + 12px + .55*var(--bandUp,0px));left:-7%;right:-7%}
+ body:not(.expanded,.browsing,.deckMode) #scene{top:var(--pt,13dvh)!important;bottom:auto!important;height:var(--ph,48dvh);left:-7%;right:-7%;transition:top .4s var(--mo-ease),height .4s var(--mo-ease)}
  /* The hang slot of the box is on a phone too: in the middle of the top row, between the mark and the views. */
- body:not(.deckMode,.expanded) .box .hole{display:block;left:calc(50% - 30px);top:calc(env(safe-area-inset-top,0px) + var(--top,56px)/2 - 12px);width:60px;height:23.7px}
- @media(max-width:349px){body:not(.deckMode,.expanded) .box .hole{display:none}}
+ body:not(.expanded) .box .hole{display:block;left:calc(50% - 30px);top:calc(env(safe-area-inset-top,0px) + var(--top,56px)/2 - 12px);width:60px;height:23.7px}
+ @media(max-width:349px){body:not(.expanded) .box .hole{display:none}}
 
  #loadout button small[data-kana]:after{display:none}
  #paintPanel [role=status]{background:var(--ink);color:var(--paper);font-weight:700;width:max-content;max-width:92vw;margin-inline:auto;padding:3px 9px}
@@ -794,7 +794,7 @@ body.painting small[role=status]{color:var(--ink)}
  /* The top row on a phone: the X mark alone (the words give way; they stay for a screen reader), a divider and the seal
     on the left, the box's hang slot in the middle of the row, and the three views on the right. */
  header .logo{gap:0}
- header .logo>svg:first-child{display:block;width:60px;height:36px;margin:0 0 0 -1px}
+ header .logo>svg:first-child{display:block;width:52px;height:31.2px;margin:0 0 0 -1px}
  header .logo :is(b,em){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  header .logo .charmRule{display:block;height:20px;margin:0 14.5px 0 15px}
  header .logo #beyCharm{margin:0;width:27px;height:27px}
@@ -1648,3 +1648,133 @@ dialog.lookSheet #lightPanel :is(#settingsEntry,#settingsEntry+button){min-heigh
 #savedPanel .savedTools input{flex:1;width:0}
 @media(min-width:801px){#savedPanel .savedTools input{height:36px}}
 input:placeholder-shown{text-overflow:ellipsis}
+
+/* ==== Phone: the page is arranged for a thumb ====
+   The name and the Bey stand on top. Under them, from the thumb up: three named views, the parts, and five actions.
+   Beys are chosen from a gallery, and one tap puts a Bey on the stage. A part is chosen from a rail that slides under the
+   Bey, which stays large, so each change is seen as it is made. */
+@media(max-width:800px) and (orientation:portrait),(max-width:599px){
+ /* ---- The three views ---- */
+ body{--nav:54px;--tileLit:#ffffffd9}
+ html[data-theme=dark] body{--tileLit:#ffffff14}
+ body:not(.expanded,.painting,.deckMode),body.browsing:not(.expanded,.painting,.deckMode){--foot:calc(var(--nav) - 2px)}
+ body header{z-index:auto}
+ body header .panelSwitch:has(#inventoryTab){position:fixed;z-index:8;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:0;box-sizing:border-box;
+  height:calc(var(--nav) + var(--base,8px) - 4px);margin:0;padding:4px max(12px,env(safe-area-inset-right,0px)) calc(var(--base,8px) - 4px) max(12px,env(safe-area-inset-left,0px));background:var(--coat);box-shadow:0 -1px 0 var(--hair),0 -3px 8px #14171d14}
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){flex-direction:column;gap:5px;align-self:stretch;width:auto;height:auto;color:var(--muted)}
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>span:not(.mobileStock){display:block;position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:700 11px/1 Archivo,sans-serif;letter-spacing:0;color:inherit;z-index:1}
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab)>svg{z-index:1}
+ body header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab):before{inset:0 6px}
+ /* A view is inked only while its sheet is open. On the page itself none is. */
+ body:not(.browsing) header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab):before{opacity:0}
+ body header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab),body:not(.browsing) header .panelSwitch:has(#inventoryTab) button:is(#collection,#browseBeys,#inventoryTab){color:var(--ink)}
+ body.browsing header .panelSwitch:has(#inventoryTab) button[aria-pressed=true]:is(#collection,#browseBeys,#inventoryTab){color:var(--paper)}
+ #inventoryTab .mobileStock{right:auto;left:calc(50% + 7px);top:1px;z-index:2;box-shadow:0 0 0 2px var(--paper)}
+ #inventoryTab .mobileStock[data-count=""]{right:auto;left:calc(50% + 9px);top:4px}
+ /* It steps aside while something has the whole screen, and while a part is being chosen. */
+ body:is(.expanded,.painting,.deckMode) header .panelSwitch:has(#inventoryTab),body:has(#search:focus) header .panelSwitch:has(#inventoryTab){display:none}
+ body.browsing.pickingPart:has(#savedPanel[hidden]) header .panelSwitch:has(#inventoryTab){display:none}
+ /* The sheets end above it. */
+ body:not(.expanded,.deckMode):not(.pickingPart):not(:has(#search:focus)) aside{padding-bottom:calc(var(--nav) + var(--base,8px) + 4px)}
+ body:not(.deckMode) aside #savedPanel{padding-bottom:calc(var(--nav) + var(--base,8px) + 2px)}
+ html body.browsing.sheetMini:not(.deckMode):not(.pickingPart){--sheet:calc(46px + var(--nav) + var(--base,8px));--sheetHeight:calc(46px + var(--nav) + var(--base,8px));--miniSheet:calc(46px + var(--nav) + var(--base,8px))}
+ body:not(.sheetMini,.sheetTall,.deckMode):not(.pickingPart):not(:has(#search:focus)):not(:has(aside #typeOptions:not([hidden]))){--sheet:75%;--sheetHeight:75dvh}
+
+ /* ---- The top row is the brand's alone: the mark, the box's hang slot and the seal ---- */
+ body header .logo{flex:1;width:100%;display:flex;align-items:center}
+ header .logo .charmRule{display:none}
+ header .logo #beyCharm{margin-left:auto}
+
+ /* The name stands clear of the top row by the same measure on every phone, and its three lines are evenly spaced. */
+ .caption{top:clamp(13px,2.1dvh,23px)}
+ .caption .eyebrow{margin-bottom:9px}
+
+ /* Over a sheet the Bey stands half way between the top row and the sheet's edge (its picture centres it at .517). */
+ body.browsing:not(.expanded,.deckMode) #scene{top:calc(4px - .02*(100dvh - var(--sheetHeight,65dvh) - var(--top,56px)))}
+
+ /* ---- Five actions. The rest is under More; View takes More's place while its tools are open ---- */
+ body .viewerActions:has(#paintToggle){grid-template-columns:repeat(5,minmax(0,1fr))}
+ body .viewerActions>:is(#exportPNG,#mobileView){display:none}
+ body .viewerActions #paintToggle{order:1}body .viewerActions #explodeBtn{order:2}body .viewerActions #spinBtn{order:3}body .viewerActions #saveBuild{order:4}body .viewerActions #moreTools{order:6}
+ body.cameraOpen .viewerActions #mobileView{display:flex;order:6}
+ body.cameraOpen .viewerActions #moreTools{display:none}
+ dialog.workMenu .workRow[title="Export"]{display:flex}
+
+ /* ---- The gallery of Beys ---- */
+ body:not(.deckMode) #list{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px;padding-top:4px}
+ body:not(.deckMode) #list:before{grid-column:1/-1;margin-bottom:-17px}
+ #list>:is(.clearResults,.recentStrip){grid-column:1/-1}
+ body:not(.deckMode) #list>button[data-k],html[data-theme] body:not(.deckMode) #list>button[data-k].on{position:relative;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:center;align-content:stretch;gap:4px;box-sizing:border-box;height:126px;min-height:0;margin:0;padding:8px 8px 10px;border:0;
+  background:linear-gradient(170deg,var(--tileLit),#fff0 58%),var(--well);box-shadow:none;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);text-align:center;transition:background-color .16s ease}
+ body:not(.deckMode) #list>button[data-k]:not(.on){contain-intrinsic-size:auto 126px}
+ body:not(.deckMode) #list>button[data-k]:before,body:not(.deckMode) #list>button[data-k]:after{display:none!important}
+ body:not(.deckMode) #list>button[data-k]>img{grid-area:1/1;width:auto;height:100%;max-width:none;min-height:0;object-fit:contain;margin:0;scale:1.14}
+ body:not(.deckMode) #list>button[data-k]>b{grid-area:2/1;align-self:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;translate:none;font:800 13px/1.15 Archivo,sans-serif}
+ body:not(.deckMode) #list>button[data-k]>span:not(.versions){grid-area:3/1;max-width:100%;translate:none;font:600 11.5px/1.15 Archivo,sans-serif}
+ #list button[data-format="3D"] span:before{content:none}
+ body:not(.deckMode) #list>button[data-k]>svg{display:none}
+ html[data-theme] body:not(.deckMode) #list>button[data-k].on{background:linear-gradient(170deg,#ffffff1c,#fff0 60%),var(--ink)}
+ html[data-theme=dark] body:not(.deckMode) #list>button[data-k].on{background:linear-gradient(170deg,#fff,#fff0 60%),var(--ink)}
+ body:not(.deckMode) #list>button[data-k].on>b{color:var(--paper)!important}
+ body:not(.deckMode) #list>button[data-k].on>span:not(.versions){color:color-mix(in srgb,var(--paper) 72%,var(--ink))!important}
+ /* How many versions a Bey has. The count takes a tap of its own, on 44px, and opens them. */
+ body #list button[data-k] .versions{position:absolute;z-index:1;top:0;right:0;display:block;width:44px;max-width:none;height:44px;overflow:visible;padding:0}
+ body #list button[data-k] .versions:before{content:none}
+ body #list button[data-k] .versions i{position:absolute;top:6px;right:6px;display:grid;place-items:center;min-width:19px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:3px;background:var(--paper);box-shadow:0 0 0 1px var(--hair);color:var(--ink);font:normal 800 11px/1 Archivo,sans-serif}
+ /* The foot of the list (Products, Add to Inventory) belongs to the Bey, not to the choice of one: it is under More. */
+ body.browsing:not(.pickingPart,.deckMode) aside footer{display:none}
+ /* With a sheet open the print fades out under the top row; it is not cut there. */
+ body.browsing:not(.deckMode) .box .flap{height:calc(var(--y0,64px) + 26px);-webkit-mask-image:linear-gradient(#000 38%,transparent);mask-image:linear-gradient(#000 38%,transparent)}
+ /* The sheet closes with a cross, like Collection and Inventory. */
+ aside:not(:has(#back:not([hidden]))) #typeToggle span{display:inline}
+ /* The search row is one row in all three sheets: the field and the button beside it are 40px high, 8px apart; the cross
+    stands 14px from the button and its drawing ends on the sheet's margin, over the end of the tabs. */
+ aside:not(:has(#back:not([hidden]))){--besideSearch:calc(var(--filterW,84px) + 32px)}
+ body:not(.pickingPart) aside>.library{right:16px;gap:6px}
+ body:not(.pickingPart,.deckMode) aside #typeToggle{height:40px;min-height:40px;box-sizing:border-box}
+ body:not(.pickingPart,.deckMode) aside #typeToggle:after{inset:-3.5px -3px}
+ body:not(.pickingPart) aside #sheetDone{width:16px;min-width:16px;margin-left:8px;padding:0;font-size:0}
+ body:not(.pickingPart) aside #sheetDone:after{inset:-5px -16px -5px -13px}
+ body:not(.pickingPart) aside #sheetDone:before{content:'';flex:none;width:16px;height:16px;background:var(--muted);-webkit-mask:var(--riseX) center/22px no-repeat;mask:var(--riseX) center/22px no-repeat}
+ body:not(.pickingPart,.deckMode) aside:not(:has(#back:not([hidden])))>.find{height:40px;margin-top:16px}
+ #savedPanel>.library,#inventoryPanel>.library{right:2px}
+ #inventoryPanel>.library>button svg{width:22px;height:22px;flex:none}
+ #savedPanel>.library>button:before{width:16px;height:16px;-webkit-mask:var(--riseX) center/22px no-repeat;mask:var(--riseX) center/22px no-repeat}
+ #savedPanel>.savedTools:not([hidden]){margin-right:30px;margin-top:16px}
+ #savedPanel .savedTools input,.savedTools button{height:40px;min-height:40px;box-sizing:border-box}
+ #inventoryPanel>input[type=search]{width:calc(100% - 30px);height:40px;margin-top:16px}
+
+ /* Nothing may slide the sheet's own content sideways or up inside its frame; only its lists scroll. */
+ body aside{overflow:clip}
+
+ /* ---- The rail of parts ---- */
+ body.browsing.pickingPart:not(.deckMode,.sheetMini,.sheetTall):has(#back:not([hidden])):not(:has(#search:focus)):not(:has(aside #typeOptions:not([hidden]))){--sheet:var(--rail,352px);--sheetHeight:var(--rail,352px)}
+ body.pickingPart:not(.deckMode) #list{--cols:3}
+ body.pickingPart:not(.deckMode) #list>button[data-k],html[data-theme] body.pickingPart:not(.deckMode) #list>button[data-k].on{height:112px;padding:7px 6px 9px;touch-action:pan-x pan-y}
+ body.pickingPart:not(.deckMode) #list>button[data-k]:not(.on){contain-intrinsic-size:104px 112px}
+ body.pickingPart:not(.deckMode) #list>button[data-k]>b{font-size:12.5px}
+ body.pickingPart:not(.deckMode) #list>button[data-k]>span{font-size:11px}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) #list{display:flex;flex:none;gap:8px;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px;padding-block:2px 4px}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) #list::-webkit-scrollbar{display:none}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) #list:before{display:none}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) #list>button[data-k]{flex:0 0 104px;scroll-snap-align:center}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) #list>.recentStrip{display:none}
+ body.pickingPart:not(.deckMode,.sheetTall):not(:has(#search:focus)) aside footer{flex:none;margin-top:0;box-shadow:none;background:none}
+ /* Its head is one row: the kind of part, a search that opens across the row, Filters and Done. */
+ body.pickingPart:not(.deckMode) aside{position:fixed}
+ body.pickingPart:not(.deckMode) aside #back{display:none}
+ body.pickingPart:not(.deckMode) aside .library{padding-right:0}
+ body.pickingPart:not(.deckMode) aside .partHeading{margin-right:auto}
+ body.pickingPart:not(.deckMode) aside #typeToggle{margin-left:44px}
+ body.pickingPart:not(.deckMode) aside>.find{position:absolute;z-index:9;top:22px;right:var(--findRight,150px);width:44px;height:44px;margin:0;background:none;box-shadow:none;overflow:hidden}
+ body.pickingPart:not(.deckMode) aside>.find input{padding:0;text-indent:44px;opacity:0;cursor:pointer}
+ body.pickingPart:not(.deckMode) aside>.find svg{position:absolute;left:12px;top:12px;width:20px;height:20px;margin:0;color:var(--ink)}
+ body.pickingPart:not(.deckMode) aside>.find:is(:focus-within,:has(input:not(:placeholder-shown))){right:16px;left:16px;width:auto;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--outline)}
+ body.pickingPart:not(.deckMode) aside>.find:is(:focus-within,:has(input:not(:placeholder-shown))) input{opacity:1;text-indent:0;padding:0 6px 0 40px}
+ body.pickingPart:not(.deckMode) aside>.find:not(:focus-within):has(input:not(:placeholder-shown)){right:64px}
+}
+@media(max-width:379px){body:not(.deckMode) #list>button[data-k]>b{font-size:12px!important;letter-spacing:-.025em}}
+@media(max-height:720px) and (max-width:599px){
+ body{--nav:50px}
+ body:not(.pickingPart,.deckMode) #list>button[data-k]{height:114px!important}
+}

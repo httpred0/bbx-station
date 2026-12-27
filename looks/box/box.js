@@ -549,7 +549,7 @@ ${slot}
  }
  // The action strip is cut at its top-left and bottom-right corners; the buttons at both ends follow those cuts.
  function caps(){
-  const all=[...document.querySelectorAll('.viewerActions>button')],on=all.filter(shown)
+  const all=[...document.querySelectorAll('.viewerActions>button')],on=all.filter(shown).sort((a,b)=>a.offsetTop-b.offsetTop||a.offsetLeft-b.offsetLeft)
   for(const b of all){b.classList.toggle('capTop',b===on[0]);b.classList.toggle('capBottom',b===on.at(-1))}
  }
  // The print on the band never runs under the action strip or the sheet: the large line is set smaller until it ends before them.
@@ -614,13 +614,23 @@ ${slot}
   if(on){
    // what stands above and below the list keeps its height whatever the sheet's own height is
    const pr=panel.getBoundingClientRect(),lr=list.getBoundingClientRect()
-   const need=(lr.top-pr.top)+rows.reduce((h,r)=>h+r.offsetHeight,0)+(pr.bottom-lr.bottom)+4
+   const need=(lr.top-pr.top)+(Math.max(...rows.map(r=>r.offsetTop+r.offsetHeight))-Math.min(...rows.map(r=>r.offsetTop))+8)+(pr.bottom-lr.bottom)+4
    setVar('--short',Math.round(Math.min(innerHeight*.72,Math.max(innerHeight*.34,need)))+'px')
+  }
+  // The rail of parts: the sheet is as tall as its head, one row of cards and its foot (--rail).
+  const css=document.body.classList,rail=innerWidth<=800&&['browsing','pickingPart'].every(c=>css.contains(c))&&!['deckMode','sheetTall','sheetMini','draggingPanel'].some(c=>css.contains(c))&&get('savedPanel')?.hidden
+  const foot=panel.querySelector('footer')
+  if(rail&&shown(foot)){
+   const need=foot.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+parseFloat(getComputedStyle(panel).paddingBottom)
+   if(need>150)setVar('--rail',Math.round(Math.min(innerHeight*.7,need))+'px')
   }
   if(panel.classList.contains('shortList')!==on){panel.classList.toggle('shortList',on);document.body.classList.toggle('shortSheet',on)}
  }
  const fold=()=>{
   shortSheet()
+  // The search field of a phone's Library ends 8px before Filters, however wide that button is.
+  const filters=get('typeToggle')
+  if(innerWidth<=800&&shown(filters))setVar('--filterW',Math.ceil(filters.offsetWidth)+'px')
   // The line's logo beside the parts stands on the middle of their row (--partsMid, read by the stylesheet).
   if(shown(logo)){
    const row=[...loadout.children].filter(shown).map(e=>e.getBoundingClientRect())
@@ -649,8 +659,22 @@ ${slot}
    &&under.top-header.getBoundingClientRect().bottom>110)low=Math.min(low,under.top-10)
   // On a phone's main page the band stands a little above the strip, and the Bey goes up with it (--bandUp, read by the
   // stage in box.css): the picture then sits in the middle of the page, not low on it with bare paper over its head.
-  const plain=innerWidth<=800&&!['browsing','painting','cameraOpen','expanded','deckMode'].some(c=>document.body.classList.contains(c))
-  const rise=plain?Math.round(Math.min(96,Math.max(58,innerHeight*.1))):0
+  const plain=innerWidth<=800&&!['browsing','expanded','deckMode'].some(c=>document.body.classList.contains(c))
+  // The Bey takes three quarters of the room between its name and the strip (or all the width allows), and
+  // stands in the exact middle of it: the drawing is centred at .517 of its picture. The band crosses behind its foot. Read by the stage in box.css.
+  let rise=0
+  // (It ends at whatever stands under the Bey: the strip, the camera tools over it, or the paint dock.)
+  if(plain&&scene.offsetParent){
+   const does=c=>document.body.classList.contains(c),titled=shown(name)&&+getComputedStyle(caption).opacity>.01
+   const stage=scene.offsetParent.getBoundingClientRect(),from=titled?Math.max(edge-12,name.getBoundingClientRect().bottom+26):header.getBoundingClientRect().bottom
+   const to=does('painting')&&easel?.offsetHeight?innerHeight-easel.offsetHeight:does('cameraOpen')&&tools?.offsetParent?tools.offsetParent.getBoundingClientRect().top+tools.offsetTop:shown(bar)?dock.top:innerHeight-34
+   const room=Math.max(120,to-from)
+   const apart=get('explodeBtn').getAttribute('aria-pressed')==='true',[a,b]=apart?APART:[.199,.835]
+   const span=Math.min(room*(apart?.92:.745),(b-a)*1.14*innerWidth),tall=span/(b-a),at=from+(room-span)/2-a*tall
+   setVar('--pt',Math.round(at-stage.top)+'px');setVar('--ph',Math.round(tall)+'px')
+   const foot=apart?low-60:from+(room+span)/2+18
+   rise=Math.round(Math.max(0,low-foot))
+  }
   low-=rise
   setVar('--bandUp',rise+'px')
   // The camera tools stay clear of the band: they move up into the free paper first, then the band gives way a little.
@@ -819,6 +843,13 @@ ${slot}
  new MutationObserver(foldSoon).observe(document.body,{attributes:true,attributeFilter:['class']})
  if(get('list'))new MutationObserver(foldSoon).observe(get('list'),{childList:true})
  get('search')?.addEventListener('input',foldSoon)
+ if(get('paintPanel'))folds.observe(get('paintPanel'))
+ if(panel.querySelector('footer'))folds.observe(panel.querySelector('footer'))
+ // A part chosen in the rail comes to the middle of it.
+ get('list')?.addEventListener('click',e=>{
+  const card=e.target.closest('button[data-k]')
+  if(card&&phone.matches&&get('list').scrollWidth>get('list').clientWidth+4)get('list').scrollTo({left:card.offsetLeft-(get('list').clientWidth-card.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ })
  document.fonts?.ready.then(foldSoon)
 
  // Saved combos carry the seal of their own line. A name wraps between words only, never inside a spec such as 3-60F:

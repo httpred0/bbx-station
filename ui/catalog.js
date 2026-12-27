@@ -376,7 +376,7 @@ function show(){
  const marker=list.querySelector('button.on')
  for(const b of list.children)b.classList.toggle('on',isPart()?!!selected&&b.dataset.k===base(selected):!editing&&!changed&&b.dataset.k===initial[1])
  const marked=list.querySelector('button.on')
- if(marker&&marked&&marker!==marked&&!motion.matches&&typeof KeyframeEffect!=='undefined'&&'pseudoElement' in KeyframeEffect.prototype){
+ if(marker&&marked&&marker!==marked&&!motion.matches&&!mobileLayout.matches&&typeof KeyframeEffect!=='undefined'&&'pseudoElement' in KeyframeEffect.prototype){
   const dy=marker.offsetTop-marked.offsetTop
   if(Math.abs(dy)<list.clientHeight)marked.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{pseudoElement:'::before',duration:260,easing:'cubic-bezier(.2,.75,.3,1)'})
  }
@@ -421,6 +421,9 @@ function menu(){
  picker.setAttribute('aria-label','Part type, '+types[category.value])
  if(!part)closeParts()
 
+ // On a phone the Beys stand in a gallery and the parts of one kind in a rail under the Bey (the stylesheet reads the mark).
+ const phone=mobileLayout.matches
+ document.body.classList.toggle('pickingPart',part)
  observer.disconnect();queue.clear();list.replaceChildren();softEntry(list)
  let rows=[]
  if(part){
@@ -480,7 +483,11 @@ function menu(){
     if(items.length===1)return items[0]
     const r=(items.find(a=>a[2]===initial[1])||items.find(a=>!a[6])||items[0]).slice()
     r[7]=items.filter(item=>item[2]!==r[2]).slice(0,3)
-    r[0]=name;r[1]=items.length+' variants';r[3]=()=>{groupScroll=list.scrollTop;variantGroup=name;menu()}
+    const openGroup=()=>{groupScroll=list.scrollTop;variantGroup=name;menu()}
+    r[0]=name
+    // On a phone a tap puts the Bey on the stage at once; its other versions open from the count in the card's corner.
+    if(phone){r[8]=openGroup;r[9]=items.length}
+    else{r[1]=items.length+' variants';r[3]=openGroup}
     return r
    })
   }
@@ -491,11 +498,17 @@ function menu(){
  const heading=document.querySelector('.partHeading h2')
  const headingText=part?types[category.value]:variantGroup?'Variants':'Library'
  if(heading.textContent!==headingText){heading.textContent=headingText;softEntry(heading)}
- for(const [label,sub,key,click,_,pieces,photo,samples] of rows){
+ for(const [label,fullSub,key,click,_,pieces,photo,samples,versions,count] of rows){
+  const sub=!phone?fullSub:part?fullSub.split(' · ').at(-1):variantGroup?[!photo&&retail.entries.get(pieces[0])?.color,(fullSub.split(' · ')[2]||fullSub).split(' / ')[0].replace(/^(Takara Tomy|Hasbro) /,'')].filter(Boolean).join(' · '):fullSub.split(' · ').slice(0,2).join(' · ')
   let b=document.createElement('button'),info=document.createElement('span')
   if(!part&&sub.endsWith(' variants'))b.dataset.group='true'
   b.dataset.k=key;b.title=part?label:label+' · '+sub;const txt=document.createElement('b');txt.textContent=label;info.textContent=sub;b.append(photo?retail.picture(photo):thumb(pieces),txt,info);b.onclick=click;list.append(b)
-  if(samples){
+  if(versions){
+   const chip=document.createElement('span')
+   chip.className='versions';chip.append(Object.assign(document.createElement('i'),{textContent:count}));chip.title=count+' versions'
+   chip.onclick=e=>{e.stopPropagation();versions()}
+   b.append(chip)
+  }else if(samples){
    const strip=document.createElement('i')
    strip.className='variantSamples';strip.setAttribute('aria-hidden','true')
    for(const item of samples){
@@ -510,7 +523,7 @@ function menu(){
    b.dataset.format=photo?'Photo':'3D'
    info.textContent=sub.replace(/ · Photo$/,'')
    info.title=info.textContent
-   b.setAttribute('aria-label',label+' · '+info.textContent+' · '+b.dataset.format)
+   b.setAttribute('aria-label',label+' · '+info.textContent+' · '+b.dataset.format+(count?' · '+count+' versions':''))
   }
   if(!part&&!photo&&!b.dataset.group&&physicalMode){
    b.oncontextmenu=e=>{e.preventDefault();window.inventory?.choose(pieces)}
@@ -525,7 +538,7 @@ function menu(){
   list.append(clear)
  }
  if(part)window.workspace?.recentParts()
- list.scrollTop=0;show();if(!list.querySelector(".recentStrip"))reveal()
+ list.scrollTop=0;show();if(phone&&part||!list.querySelector(".recentStrip"))reveal()
 }
 function switchTab(t){
  if(t==='Game'&&isPart()&&window.workspace?.back())return
@@ -537,6 +550,7 @@ document.getElementById('back').onclick=()=>{
  const original=[...list.children].find(b=>b.dataset.group&&b.querySelector('b')?.textContent===opened)
  original?.focus({preventScroll:true})
 }
+mobileLayout.addEventListener('change',()=>menu())
 category.onchange=()=>{line='All';search.value='';isolated=false;menu()}
 search.oninput=()=>{cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(menu)}
 let searchFrame
