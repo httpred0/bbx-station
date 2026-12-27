@@ -553,12 +553,16 @@ document.getElementById('sheetDone').onclick=closeMobileSheet
 let tapOver=null
 document.addEventListener('pointerdown',e=>{
  const free=mobileLayout.matches&&e.isPrimary&&sheetClasses.contains('browsing')&&!['deckMode','pickingPart'].some(c=>sheetClasses.contains(c))
- tapOver=free&&e.target.closest('main')&&!e.target.closest('button,a,input,dialog,aside')&&e.clientY<movingPanel.getBoundingClientRect().top?{x:e.clientX,y:e.clientY,time:e.timeStamp}:null
+ tapOver=free&&e.target.closest('main,header')&&!e.target.closest('button,a,input,dialog,aside')&&e.clientY<movingPanel.getBoundingClientRect().top?{x:e.clientX,y:e.clientY,time:e.timeStamp}:null
 },true)
 document.addEventListener('pointerup',e=>{
  const from=tapOver;tapOver=null
  if(!from||Math.hypot(e.clientX-from.x,e.clientY-from.y)>9||e.timeStamp-from.time>450)return
- setTimeout(()=>{if(sheetClasses.contains('browsing')&&!sheetClasses.contains('pickingPart'))closeMobileSheet()})
+ // (On the Bey too: the same tap must not go on to open the part under it.)
+ setTimeout(()=>{
+  if(!sheetClasses.contains('browsing')||sheetClasses.contains('pickingPart'))return
+  clearTimeout(partTap);prevTap=0;closeMobileSheet()
+ })
 },true)
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mobileLayout.matches&&!document.querySelector('dialog[open]')){

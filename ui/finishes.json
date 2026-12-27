@@ -481,8 +481,11 @@
   "swatch": "ba1016",
   "slots": {
    "0": "b70912",
-   "1": "dc2416",
+   "1": "ffbe1a",
    "4": "1a181c"
+  },
+  "opacity": {
+   "1": 0.5
   },
   "displayColor": "Black · Red"
  },
