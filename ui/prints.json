@@ -39,7 +39,13 @@
  },
  "BD_18_real_Pink": {
   "source": "SR-PRD-096146-05",
-  "model": "BD_18_02_2"
+  "model": "BD_18_02_2",
+  "inks": {
+   "e5278b": "6b2a80",
+   "7c1484": "ea5f9f",
+   "37bcea": "f2eef3",
+   "fceccc": "4d464b"
+  }
  },
  "BD_46_real_Mint": {
   "source": "SR-PRD-084174-03",
@@ -49,10 +55,10 @@
   "source": "SR-PRD-067900-00",
   "model": "BD_59_02_2",
   "inks": {
-   "1a0b07": "14253b",
-   "e5c019": "ef9a32",
-   "f7b201": "328ecc",
-   "9298ad": "676a87"
+   "1a0b07": "1d1c1f",
+   "e5c019": "2b87cc",
+   "f7b201": "f3a044",
+   "9298ad": "78b4d6"
   }
  },
  "BD_29_real_Blue": {
@@ -378,11 +384,12 @@
   "source": "HB-G1751",
   "model": "BD_05_03_2",
   "inks": {
-   "accf56": "f7ae00",
-   "a3cae6": "ed229c",
-   "c21b31": "0049bd",
-   "d31477": "024abe",
-   "ce689d": "237cfd"
+   "accf56": "f59a1c",
+   "a3cae6": "f9b423",
+   "c21b31": "1f86d6",
+   "d31477": "5a1f9e",
+   "ce689d": "df2f9b",
+   "051c4d": "0d0f14"
   }
  },
  "BD_44_real_Blue": {

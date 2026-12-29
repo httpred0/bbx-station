@@ -164,6 +164,8 @@ html[data-theme=dark] #beyCharm{color:#35b4e3}
    The last tone of the stroke is bare paper, for the slits a dry brush leaves in its own stroke. */
 /* (Not cut at its own edge: it slides a little while the Bey is dragged, and would show where it ends.) */
 .box .strokes{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* Laid on with a dry brush: the ink breaks up along the bristles and misses the hollows of the board. */
+.box .strokes{mask:url(brush.webp) 0 0/860px;mask-clip:no-clip}
 /* Reduce the ink behind the model without fading the product lettering. */
 html[data-theme=light] .box .strokes{opacity:.75}
 html[data-theme=light] .box .band{background-color:color-mix(in srgb,var(--beyBand,var(--band)) 68%,#838994)}
@@ -190,6 +192,8 @@ html[data-theme=dark] #loadout button.on{background-color:#e3e6eb;color:#16191e}
 .strokes .k6{fill:var(--brush);opacity:.5;filter:blur(2.2px)}
 .strokes .k7{fill:color-mix(in srgb,var(--brush) 76%,var(--brush3))}.strokes .k8{fill:color-mix(in srgb,var(--brush) 90%,var(--brush3))}.strokes .k9{fill:url(#ink-bladeTint);opacity:.75}
 .strokes .k10{fill:var(--print)}.strokes .k11{fill:var(--brush3)}.strokes .k12{fill:url(#ink-bladeDeep)}
+/* On white board the ink streaks stand out more than the Bey's own colour, so there they are printed in a middle grey. */
+html[data-theme=light] .strokes :is(.k4,.k11){fill:color-mix(in srgb,var(--brush3) 56%,var(--brush))}
 /* The top of the box is the same sheet left unprinted. The speed field never reaches it; the band is tucked under it. */
 .box .flap{bottom:auto;height:var(--y0,200px);background:var(--print)}
 
@@ -432,6 +436,8 @@ dialog.compareSheet input[type=search]{align-self:center}
 .series .chosen,html[data-theme] .series .chosen{color:var(--paper)}
 #list button{border-radius:0;margin:0;border-bottom:1px solid var(--stroke)}
 #list button b{font-weight:700}
+/* A part that cannot go with the rest of this Bey stays on the list, put back a step. */
+#list button[data-unfit]>:not(span){opacity:.42}
 /* The chosen row is marked in a light grey: the line's colour belongs to the box, not to the list.
    Its block meets the rows above and below, so no rule is left hanging over it. */
 /* A chosen row is not a block of grey: its tint is full by the thumbnail and runs out before the far edge, with a lit
@@ -518,7 +524,9 @@ dialog h2{font:italic 900 21px/1.05 Archivo,sans-serif!important;font-stretch:62
  font:900 calc(var(--pl)*.235)/1.16 'Noto Sans JP',sans-serif;letter-spacing:.1em;text-indent:.1em;text-align:center}
 .lid .plates svg{display:block;width:66%;height:auto}
 /* Above the tape: the maker's mark. Below it: the plate with what the carton holds, and the status as its small print. */
-.lid .upper{position:absolute;left:0;right:0;top:0;height:calc(50% - var(--tapeW)/2);display:grid;place-items:center;padding-top:clamp(18px,5.2vmin,54px)}
+.lid .upper{position:absolute;left:0;right:0;top:0;height:calc(50% - var(--tapeW)/2);display:grid;justify-items:center;align-content:center;gap:clamp(12px,2.6vmin,26px);padding-top:clamp(18px,5.2vmin,54px)}
+.lid .fans{display:flex;align-items:center;gap:.7em;margin:0;white-space:nowrap;font:600 clamp(12px,2vmin,19px)/1 Archivo,sans-serif}
+.lid .fans b{font-weight:800}
 .lid .maker{display:flex;align-items:center;white-space:nowrap;font:italic 900 clamp(34px,min(10.4vmin,9.6vw),104px)/1 Archivo,'Segoe UI',sans-serif;font-stretch:62%;letter-spacing:.005em;text-transform:uppercase}
 .lid .maker svg{flex:none;width:2.52em;height:1.62em;margin-right:.4em}
 .lid .maker b{font-weight:900;translate:0 -.008em}

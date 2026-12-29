@@ -25,7 +25,7 @@ const webRenderer=(()=>{
  const fragment=`#version 300 es
  precision highp float;
  precision highp int;
-in vec3 surface;uniform sampler2D art;uniform bool hasArt;uniform float artRadius,printScale;in vec3 n; in vec2 u; out vec4 frag; uniform vec3 tint,capTint; uniform bool isEvo,daylight; uniform sampler2D tex; uniform vec3 pigment; uniform int finish; uniform float pickCode,highlight; uniform int mode; uniform float opacity,light,clarity;
+in vec3 surface;uniform sampler2D art;uniform bool hasArt,artUp;uniform float artRadius,printScale;in vec3 n; in vec2 u; out vec4 frag; uniform vec3 tint,capTint; uniform bool isEvo,daylight; uniform sampler2D tex; uniform vec3 pigment; uniform int finish; uniform float pickCode,highlight; uniform int mode; uniform float opacity,light,clarity;
 // The studio is fixed to the camera, which looks along +z: y is up and +x is the left of the picture.
 // place.xyz is where the fragment stands in it (the Bey spans about one unit either way), place.w its height on its own part.
 // nook: the level of the part's top, the scale of its recesses, its radius and how much they darken.
@@ -275,7 +275,7 @@ if(printScale>0. && mode==0 && length(surface.xy)<artRadius){
 }
 if(hasArt && artRadius>0. && surface.z>.12){
  vec2 coord=surface.xy/(2.*artRadius)+.5;
- vec4 ink=texture(art,coord);
+ vec4 ink=texture(art,artUp?vec2(coord.x,1.-coord.y):coord);
  if(all(greaterThanEqual(coord,vec2(0.)))&&all(lessThanEqual(coord,vec2(1.))))
   {float laid=1.;
    // A sticker just applied is laid down from one edge to the other, a line of light where it meets the part.
@@ -326,7 +326,7 @@ frag=vec4(lit,alpha);}
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const u={}
-  for(const key of 'art hasArt artRadius printScale rot move scale unit nook cover pane isEvo daylight light clarity mode opacity tint capTint pigment finish pickCode highlight sweep paintIn reach artIn paintWay hadPaint pigmentWas'.split(' '))u[key]=gl.getUniformLocation(program,key)
+  for(const key of 'art hasArt artUp artRadius printScale rot move scale unit nook cover pane isEvo daylight light clarity mode opacity tint capTint pigment finish pickCode highlight sweep paintIn reach artIn paintWay hadPaint pigmentWas'.split(' '))u[key]=gl.getUniformLocation(program,key)
   gl.uniform1i(u.isEvo,1)
   gl.uniform1i(u.art,1)
   const sheets={}
@@ -335,9 +335,10 @@ frag=vec4(lit,alpha);}
    stripeKeys=value||{}
    for(const zone of ['chip','blade']){
     const src=value[zone]?.src,old=sheets[zone]
+    if(old)old.up=!!value[zone]?.up
     if(old?.src===src)continue
     if(old?.tex)gl.deleteTexture(old.tex)
-    const entry=sheets[zone]={src}
+    const entry=sheets[zone]={src,up:!!value[zone]?.up}
     if(!src)continue
     const img=new Image()
     img.src=src
@@ -619,7 +620,7 @@ frag=vec4(lit,alpha);}
     const badgeRadius=editionPrints[part.key]?.radius||mesh.radius
     gl.uniform1f(u.printScale,diameter?diameter/(1024*badgeRadius):0)
     const overlay=chip?sheets.chip:/^(BD|MB|MtB|OB)_/.test(part.key)&&opacity>.32?sheets.blade:null
-    gl.uniform1i(u.hasArt,overlay?.tex?1:0)
+    gl.uniform1i(u.hasArt,overlay?.tex?1:0);gl.uniform1i(u.artUp,overlay?.up?1:0)
     gl.uniform1f(u.artIn,layingOf(chip?'chip':'blade',overlay?.tex))
     gl.uniform1f(u.artRadius,overlay?.tex?(chip?badgeRadius:layer.radius):chip&&centerSlot!=null?badgeRadius:0)
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,overlay?.tex||tex);gl.activeTexture(gl.TEXTURE0)
@@ -767,6 +768,23 @@ frag=vec4(lit,alpha);}
    else if(!el.hasAttribute('src'))return thumbnail(el)
   }catch(e){console.error(e);el.dispatchEvent(new Event('error'))}
  }
+ // The Bey as it stands, drawn once at twice the size with nothing behind it, for a picture to keep.
+ async function picture(){
+  if(!scene||shown!==id)throw Error()
+  const gl=model.getContext('webgl2'),side=model.width,large=side*2
+  const draw=n=>{model.width=model.height=n;gl.viewport(0,0,n,n);main.paint(...view(),false,null)}
+  const copy=document.createElement('canvas'),ctx=copy.getContext('2d',{willReadFrequently:true})
+  try{draw(large);copy.width=copy.height=large;ctx.drawImage(model,0,0)}finally{draw(side);schedule()}
+  // Trimmed to the Bey, with an even margin.
+  const p=ctx.getImageData(0,0,large,large).data
+  let l=large,r=-1,t=large,b=-1
+  for(let y=0,i=3;y<large;y++)for(let x=0;x<large;x++,i+=4)if(p[i]>4){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y}
+  if(r<0)throw Error()
+  const edge=Math.round(Math.max(r-l,b-t)*.04),cut=document.createElement('canvas')
+  cut.width=r-l+1+2*edge;cut.height=b-t+1+2*edge
+  cut.getContext('2d').drawImage(copy,edge-l,edge-t)
+  return new Promise((done,fail)=>cut.toBlob(blob=>blob?done(blob):fail(Error())))
+ }
  function view(){
   return [scene,x,y+spinAngle+viewTurn,z,document.documentElement.dataset.theme==='light',brightness.value/100,clarity.value/100,spread,Math.min(1,speed*2),window.paintStudio?.colors||{}]
  }
@@ -850,5 +868,5 @@ frag=vec4(lit,alpha);}
    }
   })
  }
- return {device,schedule,thumbnail,manifest,fitPart,takeFit,travel,pick:e=>shown===id&&scene?main.pick(view(),e):null,regions:()=>shown===id&&scene?scene.draws.filter(p=>!p.optionalStripe||window.stickers?.value[p.optionalStripe]?.key===p.key):[]}
+ return {device,picture,schedule,thumbnail,manifest,fitPart,takeFit,travel,pick:e=>shown===id&&scene?main.pick(view(),e):null,regions:()=>shown===id&&scene?scene.draws.filter(p=>!p.optionalStripe||window.stickers?.value[p.optionalStripe]?.key===p.key):[]}
 })()

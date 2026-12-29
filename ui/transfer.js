@@ -180,14 +180,13 @@
  trigger.title='Export combo, collection or PNG'
  trigger.onclick=()=>{
   const b=activeBuild()
-  const options=[choice('Share link','Opens this Bey in 3D, ready to save.'+without(photos(b)),()=>window.shareBey(b)),choice('Combo · TXT','Parts, colors and custom finishes',()=>download([b],b.name)),
+  const options=[choice('Share link','Opens this Bey in 3D, ready to save.'+without(photos(b)),()=>window.shareBey(b)),choice('PNG without background','The Bey as you see it now, ready to use anywhere',exportImage),choice('Combo · TXT','Parts, colors and custom finishes',()=>download([b],b.name)),
    choice('Copy text','Copy the full combo and its import data',async()=>{
     try{await navigator.clipboard.writeText(encode([b]));flash('Combo copied')}
     catch{download([b],b.name);flash('Clipboard unavailable. Downloaded TXT instead.')}
    })]
   if(builds.length)options.push(choice('Collection · TXT',builds.length+' saved '+(builds.length===1?'combo':'combos'),()=>download(builds,'BBX Station Collection')))
 
-  options.push(choice('Image · PNG','Current view with a transparent background',exportImage))
   display('Export',b.name,options)
  }
  // Accept only known catalog parts and valid material slots. Never import executable content or storage IDs.

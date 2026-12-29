@@ -14,7 +14,7 @@
    if(!['chip','blade'].includes(zone)||!item||item.key!==owner(zone,parts)||!item.key||
       typeof item.name!=='string'||item.name.length>180||typeof item.src!=='string'||
       item.src.length>550000||!/^data:image\/(?:webp|png);base64,[A-Za-z0-9+/]+=*$/.test(item.src))throw Error('Invalid sticker')
-   result[zone]={key:item.key,name:item.name,src:item.src}
+   result[zone]={key:item.key,name:item.name,src:item.src,...item.up?{up:1}:{}}
   }
   return result
  }
@@ -122,7 +122,8 @@
    }
    const src=canvas.toDataURL('image/webp',.92)
    if(src.length>550000){d.querySelector('p').textContent='Image too large. Try a smaller design.';return}
-   update(zone,{key:owner(zone),name,src})
+   // `up`: laid as it is seen here. Artwork saved before this was laid mirrored, and stays as its owner left it.
+   update(zone,{key:owner(zone),name,src,up:1})
    d.close();exit()
   }))
   d.append(actions);render()

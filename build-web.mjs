@@ -8,6 +8,9 @@ const stadium=process.argv.includes('--stadium')
 // BBX_OUT builds into another folder, to check a change before it reaches the folder the local preview serves.
 const output=process.env.BBX_OUT||(original?'dist-original':stadium?'dist-stadium':'dist')
 const parts=JSON.parse(await readFile('assets/parts.json','utf8'))
+// The game draws a solid plastic whatever its alpha says, and one of its purple finishes was exported with none:
+// a whole piece (the cover under a 1-50, the core of a 0-60) went missing. A solid material is never see-through.
+for(const [,draws] of Object.values(parts))for(const draw of draws)if(draw[4]===0&&draw[6]<=2000)draw[4]=1
 // UX-21 has no native 8-80. Fit the eight-contact ring to the 80-height core.
 if(!original){
   const [mounts,core]=parts.RA_980_00_0
@@ -183,7 +186,12 @@ if(!original){
   // "metal" is the unpainted alloy, for shells the source model tints.
   const sampled=JSON.parse(await readFile('ui/photo-colors.json','utf8'))
   for(const [key,slots] of Object.entries(sampled)){
-    if(!data.ids.includes(key)||!finishes[key]?.slots)throw Error('Unknown sampled color '+key)
+    if(!data.ids.includes(key))throw Error('Unknown sampled color '+key)
+    // A color that came straight from a game model keeps that model; only the sampled slots change.
+    if(!finishes[key]?.slots){
+      if(!donors[key]&&!finishes[key]?.model)throw Error('No model for sampled color '+key)
+      finishes[key]={view:data.partPhotos[key]?'part':'assembly',...finishes[key],model:finishes[key]?.model||donors[key]}
+    }
     const finish=finishes[key]={...finishes[key],slots:{...finishes[key].slots}}
     for(const [slot,hex] of Object.entries(slots)){
       if(hex!=='metal'&&finish.swatch===finish.slots[slot])finish.swatch=hex

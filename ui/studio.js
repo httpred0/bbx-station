@@ -249,7 +249,7 @@ document.getElementById('exportPNG').onclick=exportImage
 async function exportImage(){
  const filename=titleId.textContent+' '+spec(combo)+'.png'
  try{
-  const response=typeof webRenderer==='undefined'?await fetch(viewURL(true)):new Response(await new Promise(resolve=>model.toBlob(resolve)))
+  const response=typeof webRenderer==='undefined'?await fetch(viewURL(true)):new Response(await webRenderer.picture())
   if(!response.ok)throw Error()
   const link=document.createElement('a')
   link.href=URL.createObjectURL(await response.blob())

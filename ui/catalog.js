@@ -386,13 +386,19 @@ function show(){
  fitHeading()
  if(previous!==id){softEntry(document.querySelector('.caption'));if(x!==undefined)draw()}
 }
+// Four blades and two bits are made with a ratchet of their own. One of each never goes together: there is no ratchet left for
+// the other to take the place of.
+const ratchetBlade=b=>['BD_68','BD_69','BD_71','BD_72'].includes(base(b||''))
+const ratchetBit=b=>['BT_Tr','BT_Op'].includes(base(b||''))
+const unfit=(k,combo)=>ratchetBit(k)&&ratchetBlade(get(combo,'BD'))
 function partsWith(k,combo){
  const t=type(k),i=combo.findIndex(a=>type(a)===t)
- const integrated=b=>['BT_Tr','BT_Op'].includes(base(b))
+ const integrated=ratchetBit
+ if(unfit(k,combo))return combo
  const donor=sets.find(s=>s[2].includes(k))||sets.find(s=>s[2].some(b=>base(b)===base(k)))
  if(i<0){
   if(t==='RA'){
-   if(['BD_68','BD_69','BD_71','BD_72'].includes(base(get(combo,'BD')||'')))combo=[fallbackParts[0],get(combo,'BT')]
+   if(ratchetBlade(get(combo,'BD')))combo=[fallbackParts[0],get(combo,'BT')]
    if(!get(combo,'RA'))combo.splice(-1,0,k)
    if(integrated(get(combo,'BT')))combo[combo.length-1]=fallbackParts.at(-1)
   }else{
@@ -401,15 +407,18 @@ function partsWith(k,combo){
   }
  }
  combo[combo.findIndex(b=>type(b)===t)]=k
- if(t==='BT'&&integrated(k)||t==='BD'&&['BD_68','BD_69','BD_71','BD_72'].includes(base(k)))combo=combo.filter(b=>type(b)!=='RA')
- if(!get(combo,'RA')&&!integrated(get(combo,'BT'))&&!['BD_68','BD_69','BD_71','BD_72'].includes(base(get(combo,'BD')||'')))combo.splice(-1,0,get(initial[2],'RA')||fallbackParts[1])
+ if(ratchetBlade(k)&&integrated(get(combo,'BT')))combo[combo.length-1]=get(donor?.[2]||[],'BT')||fallbackParts.at(-1)
+ if(t==='BT'&&integrated(k)||ratchetBlade(k))combo=combo.filter(b=>type(b)!=='RA')
+ if(!get(combo,'RA')&&!integrated(get(combo,'BT'))&&!ratchetBlade(get(combo,'BD')))combo.splice(-1,0,get(initial[2],'RA')||fallbackParts[1])
  return combo
 }
 function swap(k){
- const old=get(combo,type(k))
+ if(unfit(k,combo))return flash(names[base(get(combo,'BD'))]+' has its own ratchet built in, and so does '+names[base(k)]+'. They do not fit together.')
+ const old=get(combo,type(k)),bit=get(combo,'BT')
  combo=partsWith(k,combo.slice())
  if(old!==k&&typeof webRenderer!=='undefined')webRenderer.fitPart(old,k)
  show()
+ if(ratchetBlade(k)&&ratchetBit(bit))flash(names[base(bit)]+' does not fit '+names[base(k)]+', which has its own ratchet. '+names[base(get(combo,'BT'))]+' took its place.')
 }
 function menu(){
  const part=isPart(),q=norm(search.value)
@@ -503,6 +512,7 @@ function menu(){
   let b=document.createElement('button'),info=document.createElement('span')
   if(!part&&sub.endsWith(' variants'))b.dataset.group='true'
   b.dataset.k=key;b.title=part?label:label+' · '+sub;const txt=document.createElement('b');txt.textContent=label;info.textContent=sub;b.append(photo?retail.picture(photo):thumb(pieces),txt,info);b.onclick=click;list.append(b)
+  if(part&&unfit(pieces[0],combo)){b.dataset.unfit='';b.setAttribute('aria-disabled','true');info.textContent='Does not fit'}
   if(versions){
    const chip=document.createElement('span')
    chip.className='versions';chip.append(Object.assign(document.createElement('i'),{textContent:count}));chip.title=count+' versions'
