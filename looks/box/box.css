@@ -525,8 +525,13 @@ dialog h2{font:italic 900 21px/1.05 Archivo,sans-serif!important;font-stretch:62
 .lid .plates svg{display:block;width:66%;height:auto}
 /* Above the tape: the maker's mark. Below it: the plate with what the carton holds, and the status as its small print. */
 .lid .upper{position:absolute;left:0;right:0;top:0;height:calc(50% - var(--tapeW)/2);display:grid;justify-items:center;align-content:center;gap:clamp(12px,2.6vmin,26px);padding-top:clamp(18px,5.2vmin,54px)}
-.lid .fans{display:flex;align-items:center;gap:.7em;margin:0;white-space:nowrap;font:600 clamp(12px,2vmin,19px)/1 Archivo,sans-serif}
-.lid .fans b{font-weight:800}
+/* Written on the carton with the same marker as the label on the tape: under the logo on a phone, and on a wide carton
+   along the top, level with the two marks. */
+.lid .fans{margin:0;white-space:nowrap;opacity:.62;font:400 clamp(14px,4.3vmin,28px)/1 'Covered By Your Grace',Kalam,cursive;-webkit-text-stroke:.012em}
+@media(min-width:801px){.lid .fans{position:absolute;top:clamp(16px,4.4vmin,48px);left:0;right:0;text-align:center;line-height:calc(var(--pl)*.72)}}
+.lid .fans svg{width:1.12em;height:1em;margin:0 .1em;vertical-align:-.17em;overflow:visible;fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round}
+/* On the narrowest phones the logo and the plate keep the margin they have on a common one. */
+@media(max-width:374px){.lid :is(.maker,.lot){zoom:calc(100vw/390px)}}
 .lid .maker{display:flex;align-items:center;white-space:nowrap;font:italic 900 clamp(34px,min(10.4vmin,9.6vw),104px)/1 Archivo,'Segoe UI',sans-serif;font-stretch:62%;letter-spacing:.005em;text-transform:uppercase}
 .lid .maker svg{flex:none;width:2.52em;height:1.62em;margin-right:.4em}
 .lid .maker b{font-weight:900;translate:0 -.008em}

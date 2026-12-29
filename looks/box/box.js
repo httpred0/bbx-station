@@ -906,7 +906,7 @@ ${slot}
   const side=`<div class="face"><div class="art"><div class="print">
 <i class="corner"><b lang="ja">こわれもの</b></i>
 <div class="plates"><span lang="ja">取扱<br>注意</span><span>${emblem}</span></div>
-<div class="upper"><div class="maker">${mark}</div><p class="fans"><b>Fan project</b><span>Made with <svg viewBox="0 0 20 18" style="width:1.12em;height:1em;vertical-align:-.13em;margin:0 .06em"><path fill="currentColor" d="M10 17.4C4.2 13.2.8 9.9.8 5.9.8 3 3 .9 5.7.9c1.8 0 3.4.9 4.3 2.5C10.900 1.8 12.500.9 14.300.9 17 .9 19.200 3 19.200 5.900c0 4-3.400 7.300-9.200 11.500z"/></svg> by a fan, for fans</span></p></div>
+<div class="upper"><div class="maker">${mark}</div><p class="fans">a fan project, made with <svg viewBox="0 0 40 36"><path d="M20.5 33C13 27 4 20.5 3.2 12.4 2.7 6.600 7 2.800 11.600 3.100c4.200.3 7.200 3.300 8.500 7C21.800 5.800 25.400 2.500 29.800 2.700c5 .2 8 4.400 7.300 9.600C36 20.300 27 27.400 19.400 33.800"/></svg> for fans</p></div>
 <div class="lower"><div class="lot"><em lang="ja">1個入</em><div class="plate"><b>BX·UX·CX</b><p><span>Basic · Unique · Custom</span><strong lang="ja">ベーシック・ユニーク・カスタム</strong></p></div></div>
 <p class="status"><b>Loading</b><span></span></p></div>
 </div><i class="board"></i><i class="seam"></i><i class="tape"><i class="glint"></i></i><i class="shade"></i><i class="sheen"></i></div></div><i class="edge"></i>`
